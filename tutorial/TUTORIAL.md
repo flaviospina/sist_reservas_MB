@@ -6,6 +6,15 @@ Este tutorial apresenta, passo a passo e com imagens, todas as funcionalidades d
 
 > 🔗 **Endereço de acesso:** `https://cecapescs.com.br/sist_reserv/reservas-estudio/index.php?page=login`
 
+### 🆕 Novidades desta versão (agosto/2026)
+
+- **Proposta de novo horário (🕒):** se o horário pedido não estiver disponível, a equipe do estúdio pode propor outro. O professor recebe um e-mail com dois botões — **aceitar o horário proposto** (a reserva é confirmada automaticamente) ou **solicitar novo agendamento** (abre um novo formulário já preenchido);
+- **Coluna Gravação (🎥):** a equipe do estúdio registra em cada reserva se a gravação foi **Concluída** ou **Não concluída**;
+- **E-mails automáticos reformulados:** o professor recebe mensagens personalizadas em cada etapa; a empresa MB recebe todas as novas solicitações; a TI é avisada de toda ação do sistema;
+- **Primeiro acesso:** após definir a senha, o usuário entra direto na página inicial do seu perfil;
+- **Reset de senha com troca obrigatória:** ao redefinir a senha de um usuário, o administrador pode exigir que ele troque a senha no próximo acesso;
+- **Formulário preserva os dados:** se houver erro de validação ao solicitar reserva, os campos permanecem preenchidos.
+
 ---
 
 ## Sumário
@@ -248,7 +257,7 @@ No topo, o contador de registros e o botão **"+ Nova Reserva"**, atalho para cr
 
 ### 6.1 Filtros
 
-É possível filtrar a lista por **Estado** (Pendentes, Aceitas, Recusadas) e por **Sala**. Escolha os valores e clique em **🔍 Filtrar**; o botão **Limpar** remove os filtros:
+É possível filtrar a lista por **Estado** (⏳ Pendente, ✅ Aceita, ❌ Recusada e 🕒 Horário Proposto) e por **Sala**. Escolha os valores e clique em **🔍 Filtrar**; o botão **Limpar** remove os filtros:
 
 ![Barra de filtros](img/33-reservas-zoom-filtros.png)
 
@@ -260,11 +269,18 @@ Exemplo de listagem após aplicar o filtro *Estado = Aceitas*:
 
 ![Linhas da tabela de reservas](img/34-reservas-zoom-tabela-linhas.png)
 
-Cada linha traz: **ID** da reserva, **Professor** solicitante, **Data**, **Hora**, **Sala/Local** (etiqueta azul), **Curso** e **Estado**:
+Cada linha traz: **ID** da reserva, **Professor** solicitante, **Data**, **Hora**, **Sala/Local** (etiqueta azul), **Curso**, **Estado** e **Gravação**:
 
 - **⏳ (ampulheta)** — Pendente, aguardando análise;
 - **✅ Aceita** — aprovada;
-- **❌ Recusada** — não aprovada.
+- **❌ Recusada** — não aprovada;
+- **🕒 Horário Proposto** — a equipe do estúdio sugeriu outro horário e aguarda a resposta do professor. Nesse estado, a coluna **Hora** mostra o horário pedido e, logo abaixo, o horário proposto (ex.: `10:48 → 12:00`).
+
+A coluna **Gravação** informa a situação da gravação daquela reserva:
+
+- **—** — ainda não informado;
+- **🎥 Concluída** (verde) — a gravação foi realizada;
+- **🎥 Não concluída** (vermelho) — a gravação não foi realizada.
 
 ### 6.3 Ver detalhes de uma reserva
 
@@ -272,17 +288,59 @@ Clique no botão **[+]** no início da linha para expandir os detalhes completos
 
 ![Detalhes expandidos da reserva](img/35-reservas-zoom-detalhes-expandidos.png)
 
-### 6.4 Ações (aprovação, recusa e exclusão)
+### 6.4 Ações (aprovação, recusa, proposta de horário, gravação e exclusão)
 
-Na coluna **Ações**, os administradores dispõem de três botões:
+Na coluna **Ações**, os administradores dispõem de cinco botões:
 
 ![Linha com status e ações](img/36-reservas-zoom-linha-status-acoes.png)
 
-- **✅ (verde)** — **Aceitar** a reserva;
-- **❌ (vermelho)** — **Recusar** a reserva;
+- **✅ (verde)** — **Aceitar** a reserva: o professor recebe e-mail de aprovação com o endereço do estúdio;
+- **❌ (vermelho)** — **Recusar** a reserva: o motivo é obrigatório e segue no e-mail enviado ao professor;
+- **🕒 (relógio)** — **Propor outro horário** 🆕 (veja a [seção 6.5](#65-propor-outro-horário-));
+- **🎥 (câmera)** — **Marcar a gravação** como concluída ou não 🆕 (veja a [seção 6.6](#66-gravação-concluída-));
 - **🗑 (lixeira)** — **Excluir** o registro.
 
 > ⚠️ **Atenção:** a exclusão remove definitivamente a reserva. Prefira **Recusar** quando quiser manter o histórico.
+
+### 6.5 Propor outro horário 🆕
+
+Quando o horário pedido pelo professor não está disponível — por exemplo, ele pediu **9h30**, mas o estúdio só tem **10h** — não é preciso recusar a solicitação:
+
+**Passo 1.** Clique no botão **🕒** na linha da reserva. Uma janela mostra o horário solicitado e pede o **novo horário proposto**.
+
+**Passo 2.** Informe o horário e clique em **Enviar proposta**.
+
+O que acontece em seguida:
+
+1. A reserva muda para o estado **🕒 Horário Proposto** e a coluna Hora passa a mostrar `horário pedido → horário proposto`;
+2. O professor recebe um **e-mail com dois botões**:
+   - **✅ Aceitar o horário proposto** — a reserva é **confirmada automaticamente** no novo horário (o professor nem precisa entrar no sistema);
+   - **📝 Solicitar novo agendamento** — a solicitação atual é encerrada e o professor é levado a um novo formulário já preenchido com os dados anteriores;
+3. A equipe do estúdio e a TI são avisadas por e-mail da resposta do professor, e o novo estado aparece na tabela.
+
+### 6.6 Gravação concluída 🆕
+
+Após a data da gravação, registre o resultado:
+
+**Passo 1.** Clique no botão **🎥** na linha da reserva.
+
+**Passo 2.** Na janela *"A gravação foi concluída?"*, clique em **✔ Concluída** (verde) ou **✖ Não concluída** (vermelho).
+
+O resultado aparece na coluna **Gravação** da tabela e a TI é notificada por e-mail.
+
+### 6.7 E-mails automáticos 🆕
+
+O sistema envia e-mails em todas as etapas — cada destinatário recebe um texto próprio:
+
+| Evento | Professor | Empresa MB | TI CECAPE |
+|---|---|---|---|
+| Nova solicitação | ✔ confirmação | ✔ dados completos | ✔ aviso |
+| Reserva aceita | ✔ | — | ✔ |
+| Reserva recusada | ✔ com o motivo | — | ✔ |
+| Proposta de horário | ✔ com botões | — | ✔ |
+| Resposta do professor à proposta | ✔ | ✔ | ✔ |
+| Gravação concluída / não concluída | — | — | ✔ |
+| Reserva excluída | — | — | ✔ |
 
 ---
 
@@ -331,6 +389,8 @@ Clique em **Editar** na linha do usuário. A mesma janela abre com os dados pree
 
 ![Modal Editar Usuário](img/44-admin-modal-editar-usuario.png)
 
+> 🆕 **Reset de senha com troca obrigatória:** ao digitar uma nova senha para um usuário existente, aparece a opção **"Exigir troca de senha no próximo acesso"** (marcada por padrão). Com ela marcada, o usuário será redirecionado para a página de alteração de senha no próximo login — ideal para resets: você informa uma senha provisória e ele define a definitiva. Desmarque se quiser que ele use a nova senha diretamente, sem troca obrigatória.
+
 Para remover um usuário, use o botão **Excluir** na linha correspondente.
 
 > ⚠️ **Atenção:** a exclusão de usuários e níveis é permanente. Confirme antes de prosseguir.
@@ -358,6 +418,8 @@ Edite os campos **Nome** e **E-mail** e clique em **💾 Salvar Alterações**:
 **Passo 2.** Informe a **Senha Atual**, a **Nova Senha** e **Confirme a Nova Senha**.
 
 **Passo 3.** Clique em **Salvar Senha** (ou **Cancelar** para desistir).
+
+> 🆕 Após salvar, você é levado **direto à página inicial** do seu perfil, com a confirmação *"Senha alterada com sucesso!"*. O mesmo vale para o **primeiro acesso**: definiu a senha, já entra no sistema.
 
 ---
 

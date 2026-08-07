@@ -18,6 +18,14 @@ Este tutorial é voltado aos usuários do nível de acesso **Formadores** — os
 | Admin (usuários e níveis) | ❌ Não disponível |
 | Config. (perfil e senha), Bloquear, Sair | ✅ Disponível |
 
+### 🆕 Novidades desta versão (agosto/2026)
+
+- **E-mail de confirmação:** ao solicitar uma reserva, você recebe um e-mail confirmando o envio, e novos e-mails a cada mudança (aprovada, recusada ou proposta de outro horário);
+- **Proposta de novo horário (🕒):** se o horário pedido não estiver disponível, a equipe do estúdio pode propor outro — você decide **direto pelo e-mail**, com um clique;
+- **Coluna Gravação (🎥):** mostra se a gravação da sua reserva foi realizada;
+- **Primeiro acesso mais simples:** definiu a senha, entra direto no sistema;
+- **Formulário preserva os dados:** se houver algum erro de validação ao enviar, os campos permanecem preenchidos.
+
 ---
 
 ## Sumário
@@ -57,7 +65,7 @@ Abra o endereço do sistema para ver a tela de acesso:
 
 ![Botão Entrar habilitado](img-formadores/fl-04-login-zoom-botao-entrar.png)
 
-> 🔑 **Primeiro acesso:** se o seu usuário estiver marcado como "1º Acesso", pode ser solicitada a troca da senha ao entrar. Em caso de dúvida sobre suas credenciais, procure a equipe do CECAPE.
+> 🔑 **Primeiro acesso:** se o seu usuário estiver marcado como "1º Acesso" (usuário novo ou senha resetada pelo administrador), o sistema abrirá a página **"Defina sua senha"** antes de entrar. Digite a nova senha, confirme e clique em **Salvar Senha** — você entrará **direto na página inicial** do seu perfil, já com a nova senha valendo. Em caso de dúvida sobre suas credenciais, procure a equipe do CECAPE.
 
 ---
 
@@ -139,7 +147,11 @@ O formulário se adapta à sua escolha:
 
 **Passo 7.** Clique em **📅 Solicitar Reserva**.
 
-Sua solicitação entra com o estado **⏳ Pendente** e será analisada pela equipe do Estúdio MB, que poderá **aceitá-la** ou **recusá-la**. Acompanhe o andamento na página **Reservas** (botão *"Ver minhas reservas"* ou item do menu).
+Sua solicitação entra com o estado **⏳ Pendente** e será analisada pela equipe do Estúdio MB, que poderá **aceitá-la**, **recusá-la** ou **propor outro horário**. Acompanhe o andamento na página **Reservas** (botão *"Ver minhas reservas"* ou item do menu).
+
+> 📬 🆕 Você recebe um **e-mail de confirmação** assim que envia a solicitação — e um novo e-mail a cada mudança: aprovação (com o endereço do estúdio), recusa (com o motivo) ou proposta de outro horário.
+
+> 💾 🆕 Se algum campo obrigatório ficar faltando, o formulário volta com **tudo o que você digitou preservado** — basta completar o que faltou e enviar de novo.
 
 ---
 
@@ -197,7 +209,7 @@ No topo, o contador de registros e o botão **"+ Nova Reserva"**:
 
 ### 5.1 Filtros
 
-Filtre por **Estado** (Pendentes, Aceitas, Recusadas) e por **Sala**, e clique em **🔍 Filtrar**:
+Filtre por **Estado** (⏳ Pendente, ✅ Aceita, ❌ Recusada, 🕒 Horário Proposto) e por **Sala**, e clique em **🔍 Filtrar**:
 
 ![Barra de filtros](img-formadores/fl-25-reservas-zoom-filtros.png)
 
@@ -207,11 +219,14 @@ Filtre por **Estado** (Pendentes, Aceitas, Recusadas) e por **Sala**, e clique e
 
 ![Linhas da tabela](img-formadores/fl-26-reservas-zoom-tabela-linhas.png)
 
-Colunas: **ID**, **Professor**, **Data**, **Hora**, **Sala/Local**, **Curso** e **Estado**:
+Colunas: **ID**, **Professor**, **Data**, **Hora**, **Sala/Local**, **Curso**, **Estado** e **Gravação**:
 
 - **⏳ (ampulheta)** — Pendente: sua solicitação aguarda análise da equipe do estúdio;
 - **✅ Aceita** — aprovada: o horário está confirmado;
-- **❌ Recusada** — não aprovada (conflito de agenda, indisponibilidade etc.).
+- **❌ Recusada** — não aprovada (conflito de agenda, indisponibilidade etc.) — o motivo aparece nos detalhes e no e-mail;
+- **🕒 Horário Proposto** 🆕 — a equipe do estúdio sugeriu **outro horário** para a sua gravação e aguarda a sua resposta (veja a seção 5.4). A coluna **Hora** mostra o horário pedido e, abaixo, o proposto (ex.: `10:48 → 12:00`).
+
+A coluna **Gravação** 🆕 informa se a gravação da reserva já foi realizada: **—** (não informado), **🎥 Concluída** ou **🎥 Não concluída** — quem preenche é a equipe do estúdio.
 
 ![Linha com status](img-formadores/fl-28-reservas-zoom-linha-status.png)
 
@@ -222,6 +237,19 @@ Colunas: **ID**, **Professor**, **Data**, **Hora**, **Sala/Local**, **Curso** e 
 Clique no **[+]** no início da linha para expandir todos os dados enviados — ambiente, módulos, público, atividades, material extra e observações:
 
 ![Detalhes expandidos](img-formadores/fl-27-reservas-zoom-detalhes-expandidos.png)
+
+### 5.4 Proposta de novo horário — decida pelo e-mail 🆕
+
+Se o horário que você pediu não estiver disponível, a equipe do estúdio pode **propor outro horário** em vez de recusar. Quando isso acontece:
+
+**1.** Sua reserva aparece com o estado **🕒 Horário Proposto** na tabela;
+
+**2.** Você recebe um e-mail — *"🕒 Proposta de Novo Horário"* — mostrando o horário solicitado, o horário proposto e **dois botões**:
+
+- **✅ Aceitar o horário proposto** — sua reserva é **confirmada na hora**, automaticamente, no novo horário. Você recebe em seguida o e-mail de aprovação com os dados confirmados e o endereço do estúdio. *Não é preciso nem entrar no sistema;*
+- **📝 Solicitar novo agendamento** — a solicitação atual é encerrada e você é levado a um **novo formulário já preenchido** com os dados da anterior: basta escolher a nova data/horário e enviar.
+
+> ⚠️ Os botões do e-mail são **de uso único e pessoais** — depois de responder, o link deixa de valer. Se mudar de ideia, fale com a equipe do estúdio ou faça uma nova solicitação.
 
 ---
 
@@ -242,6 +270,8 @@ Edite **Nome** e **E-mail** e clique em **💾 Salvar Alterações**:
 Clique em **🔑 Alterar senha**, informe a **Senha Atual**, a **Nova Senha** e a confirmação, e clique em **Salvar Senha**:
 
 ![Página Alterar Senha](img-formadores/fl-32-config-alterar-senha-pagina.png)
+
+> 🆕 Após salvar, você é levado **direto à página inicial** (Nova Reserva), com a confirmação *"Senha alterada com sucesso!"*.
 
 ---
 

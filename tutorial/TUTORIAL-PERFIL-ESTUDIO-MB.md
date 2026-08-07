@@ -13,10 +13,18 @@ Este tutorial é voltado ao usuário do nível de acesso **Estúdio MB** — a e
 | Painel de Indicadores | ✅ Disponível |
 | Estúdio MB (vitrine dos espaços) | ✅ Disponível |
 | Reservas — **aceitar / recusar** | ✅ Disponível |
+| Reservas — **propor novo horário** 🆕 | ✅ Disponível |
+| Reservas — **marcar gravação concluída** 🆕 | ✅ Disponível |
 | Nova Reserva (solicitar horário) | ❌ Não disponível |
 | Reservas — excluir registros | ❌ Não disponível |
 | Admin (usuários e níveis) | ❌ Não disponível |
 | Config. (perfil e senha), Bloquear, Sair | ✅ Disponível |
+
+### 🆕 Novidades desta versão (agosto/2026)
+
+- **Propor novo horário (🕒):** quando o horário pedido não estiver disponível, proponha outro — o professor recebe um e-mail com botões para **aceitar** (a reserva é confirmada automaticamente) ou **solicitar novo agendamento**;
+- **Coluna Gravação (🎥):** registre em cada reserva se a gravação foi **Concluída** ou **Não concluída**;
+- **E-mails automáticos:** a equipe MB recebe todas as novas solicitações em **estudiombmidia@gmail.com** e é avisada quando o professor responde a uma proposta de horário.
 
 ---
 
@@ -159,7 +167,7 @@ Esta é a **principal página de trabalho** do perfil Estúdio MB. Ela lista tod
 
 ### 5.1 Filtros
 
-Filtre por **Estado** (Pendentes, Aceitas, Recusadas) e por **Sala**, e clique em **🔍 Filtrar**. O botão **Limpar** remove os filtros:
+Filtre por **Estado** (⏳ Pendente, ✅ Aceita, ❌ Recusada, 🕒 Horário Proposto) e por **Sala**, e clique em **🔍 Filtrar**. O botão **Limpar** remove os filtros:
 
 ![Barra de filtros](img-mb/mb-22-reservas-zoom-filtros.png)
 
@@ -171,11 +179,14 @@ Filtre por **Estado** (Pendentes, Aceitas, Recusadas) e por **Sala**, e clique e
 
 ![Linhas da tabela de reservas](img-mb/mb-23-reservas-zoom-tabela-linhas.png)
 
-Colunas: **ID**, **Professor** solicitante, **Data**, **Hora**, **Sala/Local**, **Curso** e **Estado**:
+Colunas: **ID**, **Professor** solicitante, **Data**, **Hora**, **Sala/Local**, **Curso**, **Estado** e **Gravação**:
 
 - **⏳ (ampulheta)** — Pendente, aguardando a sua análise;
 - **✅ Aceita** — aprovada;
-- **❌ Recusada** — não aprovada.
+- **❌ Recusada** — não aprovada;
+- **🕒 Horário Proposto** 🆕 — você propôs outro horário e aguarda a resposta do professor. Nesse estado, a coluna **Hora** mostra o horário pedido e, abaixo, o proposto (ex.: `10:48 → 12:00`).
+
+A coluna **Gravação** 🆕 mostra a situação da gravação: **—** (não informado), **🎥 Concluída** (verde) ou **🎥 Não concluída** (vermelho).
 
 ### 5.3 Analisar os detalhes antes de decidir
 
@@ -183,16 +194,49 @@ Clique no **[+]** no início da linha para expandir a solicitação completa —
 
 ![Detalhes expandidos da reserva](img-mb/mb-24-reservas-zoom-detalhes-expandidos.png)
 
-### 5.4 Aceitar ou recusar
+### 5.4 Aceitar, recusar, propor horário ou marcar gravação
 
-Na coluna **Ações**, cada linha traz dois botões:
+Na coluna **Ações**, cada linha traz quatro botões:
 
 ![Linha com status e ações](img-mb/mb-25-reservas-zoom-linha-status-acoes.png)
 
-- **✅ (verde)** — **Aceitar** a reserva: confirma o horário para o formador;
-- **❌ (vermelho)** — **Recusar** a reserva: nega a solicitação (por conflito de agenda, indisponibilidade do espaço etc.).
+- **✅ (verde)** — **Aceitar** a reserva: confirma o horário; o professor recebe e-mail de aprovação com o endereço do estúdio;
+- **❌ (vermelho)** — **Recusar** a reserva: o **motivo é obrigatório** e segue no e-mail ao professor (conflito de agenda, indisponibilidade do espaço etc.);
+- **🕒 (relógio)** — **Propor outro horário** 🆕 (seção 5.5);
+- **🎥 (câmera)** — **Marcar a gravação** como concluída ou não 🆕 (seção 5.6).
 
 > ℹ️ Neste perfil **não há botão de excluir** — o histórico das solicitações é preservado. É possível rever uma decisão depois: basta localizar a reserva (use os filtros) e clicar na outra ação.
+
+### 5.5 Propor outro horário 🆕
+
+Quando o horário pedido não está disponível — por exemplo, o professor pediu **9h30**, mas o estúdio só tem **10h** — não é preciso recusar:
+
+**Passo 1.** Clique no botão **🕒** na linha da reserva. Uma janela mostra o horário solicitado pelo professor e pede o **novo horário proposto**.
+
+**Passo 2.** Informe o horário disponível e clique em **Enviar proposta**.
+
+O que acontece em seguida:
+
+1. A reserva muda para **🕒 Horário Proposto** e a coluna Hora mostra `horário pedido → horário proposto`;
+2. O professor recebe um **e-mail com dois botões**:
+   - **✅ Aceitar o horário proposto** — a reserva é **confirmada automaticamente** no novo horário, sem precisar de mais nenhuma ação sua;
+   - **📝 Solicitar novo agendamento** — a solicitação atual é encerrada (aparece como Recusada, com o motivo registrado) e o professor preencherá um novo formulário;
+3. Você recebe um **e-mail em estudiombmidia@gmail.com** informando a decisão do professor, e o estado atualizado aparece na tabela.
+
+### 5.6 Gravação concluída 🆕
+
+Após a data da gravação, registre o resultado:
+
+**Passo 1.** Clique no botão **🎥** na linha da reserva.
+
+**Passo 2.** Na janela *"A gravação foi concluída?"*, clique em **✔ Concluída** (verde) ou **✖ Não concluída** (vermelho).
+
+O resultado aparece na coluna **Gravação** — assim toda a equipe sabe o que já foi gravado e o que precisa ser reagendado.
+
+### 5.7 E-mails que a equipe recebe 🆕
+
+- **Nova solicitação de reserva** — chega em **estudiombmidia@gmail.com** com todos os dados e um botão para abrir o sistema;
+- **Resposta do professor a uma proposta de horário** — aviso de que ele aceitou (reserva confirmada) ou optou por novo agendamento.
 
 ---
 
@@ -215,6 +259,8 @@ Clique em **🔑 Alterar senha**, informe a **Senha Atual**, a **Nova Senha**, a
 ![Página Alterar Senha](img-mb/mb-29-config-alterar-senha-pagina.png)
 
 > 🔐 **Importante:** o usuário `MB` é compartilhado pela equipe do estúdio. Ao trocar a senha, comunique os demais integrantes autorizados.
+
+> 🆕 Após salvar, você é levado **direto ao Painel de Indicadores**, com a confirmação *"Senha alterada com sucesso!"*.
 
 ---
 
