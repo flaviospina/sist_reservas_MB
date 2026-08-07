@@ -25,11 +25,18 @@ $curso      = $curso_final ?: $curso_raw;
 $sala       = sanitizePost('sala');
 $publico    = sanitizePost('briefing_publico');
 
-if (!$ambiente)   { flashSet('Selecione o ambiente.',            'error'); redirect('reserva'); }
-if (!$data||!$hora){ flashSet('Data e hora são obrigatórios.',   'error'); redirect('reserva'); }
-if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $data)) { flashSet('Data inválida.', 'error'); redirect('reserva'); }
-if ($ambiente === 'Estúdios da Empresa MB' && !$sala) { flashSet('Selecione a sala.', 'error'); redirect('reserva'); }
-if (in_array($ambiente, ['Área Interna','Área Externa']) && !$escola_id) { flashSet('Selecione a Unidade Escolar.', 'error'); redirect('reserva'); }
+// Preserva os dados digitados para repopular o formulário em caso de erro
+function erroFormulario(string $msg): never {
+    $_SESSION['old_reserva'] = $_POST;
+    flashSet($msg, 'error');
+    redirect('reserva');
+}
+
+if (!$ambiente)   { erroFormulario('Selecione o ambiente.'); }
+if (!$data||!$hora){ erroFormulario('Data e hora são obrigatórios.'); }
+if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $data)) { erroFormulario('Data inválida.'); }
+if ($ambiente === 'Estúdios da Empresa MB' && !$sala) { erroFormulario('Selecione a sala.'); }
+if (in_array($ambiente, ['Área Interna','Área Externa']) && !$escola_id) { erroFormulario('Selecione a Unidade Escolar.'); }
 
 $sala_gravar = $sala;
 $pdo = getConnection();
@@ -74,14 +81,36 @@ try {
     $info = $stInfo->fetch();
 
     if ($info) {
-        $html = emailSolicitacao($info);
-        $assunto = '[Reserva MB] Nova solicitação — ' . ($info['curso'] ?? 'sem curso') . ' — ' . date('d/m/Y', strtotime($info['data']));
-        enviarEmail([MAIL_CECAPE, MAIL_TI], $assunto, $html);
+        $professor = $info['professor'] ?? '';
+        $dataBr    = date('d/m/Y', strtotime($info['data']));
+        $curso     = $info['curso'] ?? 'sem curso';
+        $emailProf = $info['email_prof'] ?? '';
+
+        // Professor — confirmação personalizada da solicitação
+        if ($emailProf) {
+            enviarEmail([$emailProf],
+                '[Reserva MB] 📋 Recebemos sua solicitação — ' . $curso . ' — ' . $dataBr,
+                emailSolicitacaoProfessor($info));
+        }
+
+        // Empresa MB — recebe todas as solicitações de reserva
+        enviarEmail([MAIL_MB],
+            '[Reserva MB] Nova solicitação — Prof. ' . $professor . ' — ' . $dataBr,
+            emailSolicitacaoMB($info));
+
+        // TI — aviso de toda ação do sistema
+        enviarEmail([MAIL_TI],
+            '[Reserva MB] Nova solicitação criada — ' . $curso . ' — ' . $dataBr,
+            emailAcaoTI($info, '📋 Nova Solicitação Criada',
+                "O <strong>Prof. " . htmlspecialchars($professor) . "</strong> criou a solicitação de reserva #{$novaId} no sistema. E-mails enviados ao professor e à empresa MB."));
     }
 
+    unset($_SESSION['old_reserva']);
     flashSet('✅ Reserva solicitada com sucesso! Aguarde a confirmação.', 'success');
 } catch (PDOException $e) {
     error_log('Erro ao salvar reserva: ' . $e->getMessage());
+    $_SESSION['old_reserva'] = $_POST;
     flashSet('Erro ao salvar reserva: ' . $e->getMessage(), 'error');
+    redirect('reserva');
 }
 redirect('reservas');

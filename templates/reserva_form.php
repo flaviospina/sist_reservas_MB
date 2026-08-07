@@ -38,6 +38,45 @@ try {
 $prefAmbiente = sanitizeGet('amb');
 $prefSala     = sanitizeGet('sala');
 
+// ── Repopular dados após erro de validação (mantém o que foi digitado) ──
+$old = $_SESSION['old_reserva'] ?? [];
+unset($_SESSION['old_reserva']);
+
+// ── Pré-preencher a partir de uma reserva anterior (?ref=ID) ──
+// Usado quando o professor opta por "novo agendamento" após proposta de horário
+$refId = (int)($_GET['ref'] ?? 0);
+if (empty($old) && $refId) {
+    try {
+        $st = $pdo->prepare("SELECT * FROM reservas WHERE id=?");
+        $st->execute([$refId]);
+        $ref = $st->fetch();
+        if ($ref && ((int)$ref['usuario_id'] === (int)$_SESSION['user']['id'] || userNivel() === NIVEL_ADMIN)) {
+            $old = [
+                'ambiente'            => $ref['ambiente']            ?? '',
+                'sala'                => $ref['sala']                ?? '',
+                'escola_id'           => $ref['escola_id']           ?? '',
+                'curso'               => $ref['curso']               ?? '',
+                'data_operacao'       => $ref['data_operacao']       ?? '',
+                'briefing_modulos'    => $ref['briefing_modulos']    ?? '',
+                'briefing_publico'    => $ref['briefing_publico']    ?? '',
+                'briefing_atividades' => $ref['briefing_atividades'] ?? '',
+                'material'            => $ref['material']            ?? '',
+                'briefing_outros'     => $ref['briefing_outros']     ?? '',
+                // data e hora ficam em branco: o professor escolherá novos
+            ];
+        }
+    } catch (PDOException $e) { /* segue sem pré-preenchimento */ }
+}
+
+$oldv = fn(string $k): string => htmlspecialchars((string)($old[$k] ?? ''), ENT_QUOTES, 'UTF-8');
+if (!empty($old['ambiente'])) $prefAmbiente = $old['ambiente'];
+if (!empty($old['sala']))     $prefSala     = $old['sala'];
+$oldEscola = (int)($old['escola_id'] ?? 0);
+$oldCurso  = (string)($old['curso_final'] ?? ($old['curso'] ?? ''));
+if ($oldCurso === '__livre__') $oldCurso = '';
+$cursosNomes = array_column($cursos, 'nome');
+$cursoLivre  = $oldCurso !== '' && !empty($cursos) && !in_array($oldCurso, $cursosNomes, true);
+
 include __DIR__ . '/header.php';
 ?>
 
@@ -97,7 +136,7 @@ include __DIR__ . '/header.php';
           <select name="escola_id" id="sel-escola" class="form-control form-select" disabled>
             <option value="">— Selecione uma escola —</option>
             <?php foreach ($escolas as $e): ?>
-            <option value="<?= $e['id'] ?>"><?= htmlspecialchars($e['nome']) ?></option>
+            <option value="<?= $e['id'] ?>" <?= $oldEscola === (int)$e['id'] ? 'selected' : '' ?>><?= htmlspecialchars($e['nome']) ?></option>
             <?php endforeach; ?>
             <?php if (empty($escolas)): ?>
             <option value="" disabled>Nenhuma escola cadastrada</option>
@@ -113,11 +152,11 @@ include __DIR__ . '/header.php';
           <div class="form-group">
             <label class="form-label">Data <span class="req">*</span></label>
             <input type="date" name="data" id="inp-data" class="form-control"
-                   required min="<?= date('Y-m-d') ?>">
+                   required min="<?= date('Y-m-d') ?>" value="<?= $oldv('data') ?>">
           </div>
           <div class="form-group">
             <label class="form-label">Hora <span class="req">*</span></label>
-            <input type="time" name="hora" class="form-control" required>
+            <input type="time" name="hora" class="form-control" required value="<?= $oldv('hora') ?>">
           </div>
         </div>
       </div><!-- /seção 1 -->
@@ -138,29 +177,29 @@ include __DIR__ . '/header.php';
             <select name="curso" id="sel-curso" class="form-control form-select" required
                     onchange="toggleCursoLivre()">
               <option value="">— Selecione um curso —</option>
-              <option value="__livre__">✏️ Digitar manualmente</option>
+              <option value="__livre__" <?= $cursoLivre ? 'selected' : '' ?>>✏️ Digitar manualmente</option>
               <?php foreach ($cursos as $c): ?>
-              <option value="<?= htmlspecialchars($c['nome']) ?>"><?= htmlspecialchars($c['nome']) ?></option>
+              <option value="<?= htmlspecialchars($c['nome']) ?>" <?= (!$cursoLivre && $oldCurso === $c['nome']) ? 'selected' : '' ?>><?= htmlspecialchars($c['nome']) ?></option>
               <?php endforeach; ?>
             </select>
             <?php else: ?>
             <input type="text" name="curso" class="form-control" required
-                   placeholder="Nome do curso">
+                   placeholder="Nome do curso" value="<?= htmlspecialchars($oldCurso, ENT_QUOTES, 'UTF-8') ?>">
             <?php endif; ?>
           </div>
 
           <?php if (!empty($cursos)): ?>
-          <div class="form-group" style="flex:3" id="wrap-curso-livre" hidden>
+          <div class="form-group" style="flex:3" id="wrap-curso-livre" <?= $cursoLivre ? '' : 'hidden' ?>>
             <label class="form-label">Nome do curso (manual)</label>
             <input type="text" id="inp-curso-livre" class="form-control"
-                   placeholder="Digite o nome do curso">
+                   placeholder="Digite o nome do curso" value="<?= $cursoLivre ? htmlspecialchars($oldCurso, ENT_QUOTES, 'UTF-8') : '' ?>">
           </div>
           <input type="hidden" name="curso_final" id="curso-final">
           <?php endif; ?>
 
           <div class="form-group">
             <label class="form-label">Entrada na AutoriaSCS</label>
-            <input type="date" name="data_operacao" class="form-control">
+            <input type="date" name="data_operacao" class="form-control" value="<?= $oldv('data_operacao') ?>">
           </div>
         </div>
       </div><!-- /seção 2 -->
@@ -178,7 +217,7 @@ include __DIR__ . '/header.php';
           <div class="form-group">
             <label class="form-label">Quantidade de Módulos</label>
             <input type="number" name="briefing_modulos" id="inp-modulos"
-                   class="form-control" min="1" placeholder="0" required>
+                   class="form-control" min="1" placeholder="0" required value="<?= $oldv('briefing_modulos') ?>">
           </div>
           <div class="form-group">
             <label class="form-label">Tipo / Público-Alvo</label>
@@ -187,14 +226,15 @@ include __DIR__ . '/header.php';
                     class="form-control form-select" required>
               <option value="">— Selecione —</option>
               <?php foreach ($tipos as $t): ?>
-              <option value="<?= htmlspecialchars($t['descricao']) ?>">
+              <option value="<?= htmlspecialchars($t['descricao']) ?>"
+                      <?= ($old['briefing_publico'] ?? '') === $t['descricao'] ? 'selected' : '' ?>>
                 <?= htmlspecialchars($t['descricao']) ?>
               </option>
               <?php endforeach; ?>
             </select>
             <?php else: ?>
             <input type="text" name="briefing_publico" id="inp-publico"
-                   class="form-control" placeholder="Ex: Professores do EF" >
+                   class="form-control" placeholder="Ex: Professores do EF" value="<?= $oldv('briefing_publico') ?>">
             <?php endif; ?>
           </div>
         </div>
@@ -203,7 +243,7 @@ include __DIR__ . '/header.php';
           <label class="form-label">Descrição das Atividades</label>
           <textarea name="briefing_atividades" id="ta-atividades"
                     class="form-control textarea" rows="4"
-                    placeholder="Descreva as atividades previstas na gravação…" required></textarea>
+                    placeholder="Descreva as atividades previstas na gravação…" required><?= $oldv('briefing_atividades') ?></textarea>
         </div>
       </div><!-- /seção 3 (briefing) -->
 
@@ -219,12 +259,12 @@ include __DIR__ . '/header.php';
         <div class="form-group">
           <label class="form-label">Material Extra Necessário</label>
           <textarea name="material" class="form-control textarea" rows="3"
-                    placeholder="Equipamentos, materiais ou recursos adicionais…" required></textarea>
+                    placeholder="Equipamentos, materiais ou recursos adicionais…" required><?= $oldv('material') ?></textarea>
         </div>
         <div class="form-group">
           <label class="form-label">Observações Adicionais</label>
           <textarea name="briefing_outros" class="form-control textarea" rows="3"
-                    placeholder="Qualquer outra informação relevante…" required></textarea>
+                    placeholder="Qualquer outra informação relevante…" required><?= $oldv('briefing_outros') ?></textarea>
         </div>
       </div><!-- /seção 4 -->
 

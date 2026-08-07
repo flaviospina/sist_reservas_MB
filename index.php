@@ -10,7 +10,7 @@ if (empty($_GET['page']) && !empty($_SESSION['user'])) {
 }
 
 // Guard geral (exceto login, check-login e alterar-senha)
-$publicPages = ['login', 'check-login', 'alterar-senha', 'processa-senha'];
+$publicPages = ['login', 'check-login', 'alterar-senha', 'processa-senha', 'responder-proposta'];
 if (!in_array($page, $publicPages) && empty($_SESSION['user'])) {
     redirect('login');
 }
@@ -30,6 +30,7 @@ $map = [
     'processa-senha'=> 'actions/processa_senha.php',
     'salvar-reserva'=> 'actions/salvar_reserva.php',
     'acao-reserva'  => 'actions/acao_reserva.php',
+    'responder-proposta' => 'actions/responder_proposta.php',
     'bloquear'      => 'templates/bloquear.php',
     'logout'        => 'actions/logout.php',
 ];

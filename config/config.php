@@ -1,6 +1,8 @@
 <?php
 // Caminho base da aplicação no servidor
 define('BASE_URL', '/sist_reserv/reservas-estudio');
+// URL absoluta do sistema (usada nos links/botões dos e-mails)
+define('SITE_URL', 'https://cecapescs.com.br' . BASE_URL);
 define('APP_NAME', 'Sistema de Reservas - Estúdio MB');
 
 // Níveis de acesso

@@ -23,6 +23,8 @@ $temEstado     = in_array('estado',      $colunas);
 $temMotivo     = in_array('motivo',      $colunas);
 $temBriefing   = in_array('briefing_atividades', $colunas);
 $temDataOp     = in_array('data_operacao', $colunas);
+$temGravacao   = in_array('gravacao_concluida', $colunas);
+$temProposta   = in_array('hora_proposta', $colunas);
 
 // ── Filtros ───────────────────────────────────────────────────
 $filtroEstado = sanitizeGet('estado');
@@ -52,6 +54,8 @@ if ($temDataOp)  $selectExtras .= ', r.data_operacao';
 if ($temBriefing) $selectExtras .= ', r.briefing_atividades, r.briefing_publico, r.briefing_modulos, r.briefing_outros';
 if (in_array('material', $colunas)) $selectExtras .= ', r.material';
 if (in_array('ambiente', $colunas)) $selectExtras .= ', r.ambiente';
+if ($temGravacao) $selectExtras .= ', r.gravacao_concluida';
+if ($temProposta) $selectExtras .= ', r.hora_proposta';
 
 $reservas = [];
 if (!$erro) {
@@ -137,6 +141,7 @@ include __DIR__ . '/header.php';
           <option value="Pendente"  <?= $filtroEstado==='Pendente'?'selected':'' ?>>⏳ Pendente</option>
           <option value="Aceita"    <?= $filtroEstado==='Aceita'  ?'selected':'' ?>>✅ Aceita</option>
           <option value="Recusada"  <?= $filtroEstado==='Recusada'?'selected':'' ?>>❌ Recusada</option>
+          <option value="Horario Proposto" <?= $filtroEstado==='Horario Proposto'?'selected':'' ?>>🕒 Horário Proposto</option>
         </select>
       </div>
       <?php endif; ?>
@@ -168,6 +173,10 @@ include __DIR__ . '/header.php';
   </form>
 
   <!-- Tabela -->
+  <?php
+    $colspan = 7 + ($temEstado ? 1 : 0) + ($temGravacao ? 1 : 0)
+             + (in_array($nivel, [NIVEL_ADMIN, NIVEL_ESTUDIO]) ? 1 : 0);
+  ?>
   <div class="table-wrap">
     <table class="data-table">
       <thead>
@@ -180,12 +189,13 @@ include __DIR__ . '/header.php';
           <th>Sala</th>
           <th>Curso</th>
           <?php if ($temEstado): ?><th>Estado</th><?php endif; ?>
+          <?php if ($temGravacao): ?><th>Gravação</th><?php endif; ?>
           <?php if (in_array($nivel, [NIVEL_ADMIN, NIVEL_ESTUDIO])): ?><th>Ações</th><?php endif; ?>
         </tr>
       </thead>
       <tbody>
       <?php if (empty($reservas)): ?>
-        <tr><td colspan="9" class="empty-row">
+        <tr><td colspan="<?= $colspan ?>" class="empty-row">
           Nenhuma reserva encontrada.
           <?php if ($nivel === NIVEL_FORMADOR): ?>
           <br><small>Clique em "Nova Reserva" para fazer sua primeira solicitação.</small>
@@ -195,15 +205,19 @@ include __DIR__ . '/header.php';
       <?php foreach ($reservas as $r):
         $estado = $r['estado'] ?? 'Pendente';
         $estadoCls = match(strtolower($estado)) {
-          'aceita'   => 'badge-green',
-          'recusada' => 'badge-red',
-          default    => 'badge-yellow',
+          'aceita'           => 'badge-green',
+          'recusada'         => 'badge-red',
+          'horario proposto' => 'badge-blue',
+          default            => 'badge-yellow',
         };
         $estadoIcon = match(strtolower($estado)) {
-          'aceita'   => '✅',
-          'recusada' => '❌',
-          default    => '⏳',
+          'aceita'           => '✅',
+          'recusada'         => '❌',
+          'horario proposto' => '🕒',
+          default            => '⏳',
         };
+        $horaProposta = $temProposta ? ($r['hora_proposta'] ?? null) : null;
+        $gravacao     = $temGravacao ? $r['gravacao_concluida'] : null;
       ?>
         <tr>
           <td>
@@ -212,16 +226,34 @@ include __DIR__ . '/header.php';
           <td class="text-muted" style="font-size:12px">#<?= $r['id'] ?></td>
           <td class="cell-school"><?= htmlspecialchars($r['professor']) ?></td>
           <td><?= dataBR($r['data']) ?></td>
-          <td><?= htmlspecialchars(substr($r['hora'], 0, 5)) ?></td>
+          <td>
+            <?= htmlspecialchars(substr($r['hora'], 0, 5)) ?>
+            <?php if ($horaProposta && strtolower($estado) === 'horario proposto'): ?>
+            <br><small style="color:#60a5fa" title="Horário proposto pela MB">→ <?= htmlspecialchars(substr($horaProposta, 0, 5)) ?></small>
+            <?php endif; ?>
+          </td>
           <td><span class="sala-tag"><?= htmlspecialchars($r['sala']) ?></span></td>
           <td class="curso-cell" title="<?= htmlspecialchars($r['curso'] ?? '') ?>"><?= htmlspecialchars($r['curso'] ?? '—') ?></td>
           <?php if ($temEstado): ?>
-          <td><span class="badge <?= $estadoCls ?>"><?= $estadoIcon ?> <?= htmlspecialchars($estado) ?></span></td>
+          <td><span class="badge <?= $estadoCls ?>"><?= $estadoIcon ?> <?= htmlspecialchars($estado === 'Horario Proposto' ? 'Horário Proposto' : $estado) ?></span></td>
+          <?php endif; ?>
+          <?php if ($temGravacao): ?>
+          <td>
+            <?php if ($gravacao === null || $gravacao === ''): ?>
+            <span class="text-muted">—</span>
+            <?php elseif ((int)$gravacao === 1): ?>
+            <span class="badge badge-green">🎥 Concluída</span>
+            <?php else: ?>
+            <span class="badge badge-red">🎥 Não concluída</span>
+            <?php endif; ?>
+          </td>
           <?php endif; ?>
           <?php if (in_array($nivel, [NIVEL_ADMIN, NIVEL_ESTUDIO])): ?>
           <td class="action-cell">
             <button class="btn-icon" title="Aceitar" onclick="atualizarReserva(<?= $r['id'] ?>, 'aceitar')">✅</button>
             <button class="btn-icon" title="Recusar" onclick="pedirMotivo(<?= $r['id'] ?>)">❌</button>
+            <button class="btn-icon" title="Propor outro horário" onclick="proporHorario(<?= $r['id'] ?>, '<?= htmlspecialchars(substr($r['hora'], 0, 5)) ?>')">🕒</button>
+            <button class="btn-icon" title="Gravação concluída?" onclick="marcarGravacao(<?= $r['id'] ?>)">🎥</button>
             <?php if ($nivel === NIVEL_ADMIN): ?>
             <button class="btn-icon" title="Excluir" onclick="excluirReserva(<?= $r['id'] ?>)">🗑</button>
             <?php endif; ?>
@@ -231,7 +263,7 @@ include __DIR__ . '/header.php';
 
         <!-- Linha de detalhe expandido -->
         <tr id="detail-<?= $r['id'] ?>" style="display:none;">
-          <td colspan="9">
+          <td colspan="<?= $colspan ?>">
             <div class="detail-box">
               <div class="detail-grid">
                 <div><strong>E-mail:</strong> <?= htmlspecialchars($r['email_prof'] ?? '—') ?></div>
@@ -329,6 +361,87 @@ async function atualizarReserva(id, acao, motivo = '') {
 
 async function pedirMotivo(id) {
   atualizarReserva(id, 'recusar');
+}
+
+// ── Propor outro horário (empresa MB) ─────────────────────────
+async function proporHorario(id, horaAtual) {
+  const c = await Swal.fire({
+    icon: 'question',
+    title: 'Propor outro horário',
+    html: 'Horário solicitado pelo professor: <strong>' + horaAtual + '</strong><br><br>' +
+          '<label style="font-size:14px">Novo horário proposto:</label><br>' +
+          '<input type="time" id="swal-hora-proposta" class="swal2-input" style="width:auto">',
+    showCancelButton: true,
+    confirmButtonText: 'Enviar proposta',
+    cancelButtonText: 'Cancelar',
+    confirmButtonColor: '#2563eb',
+    cancelButtonColor: '#374151',
+    preConfirm: () => {
+      const v = document.getElementById('swal-hora-proposta').value;
+      if (!v) { Swal.showValidationMessage('Informe o horário proposto.'); return false; }
+      return v;
+    }
+  });
+  if (!c.isConfirmed) return;
+
+  Swal.fire({ title: 'Enviando…', didOpen: () => Swal.showLoading(), allowOutsideClick: false });
+
+  const fd = new FormData();
+  fd.append('csrf_token', CSRF);
+  fd.append('id', id);
+  fd.append('acao', 'propor');
+  fd.append('hora_proposta', c.value);
+
+  try {
+    const res  = await fetch(BASE + '/index.php?page=acao-reserva', { method: 'POST', body: fd });
+    const json = await res.json();
+    Swal.fire({
+      icon: json.sucesso ? 'success' : 'error',
+      title: json.mensagem ?? 'Erro inesperado.',
+      toast: true, position: 'top-end',
+      timer: 3000, timerProgressBar: true, showConfirmButton: false
+    }).then(() => json.sucesso && location.reload());
+  } catch (e) {
+    Swal.fire({ icon: 'error', title: 'Erro de conexão', text: e.message });
+  }
+}
+
+// ── Marcar gravação concluída / não concluída (empresa MB) ────
+async function marcarGravacao(id) {
+  const c = await Swal.fire({
+    icon: 'question',
+    title: 'A gravação foi concluída?',
+    input: 'radio',
+    inputOptions: { '1': '✔ Concluída', '0': '✖ Não concluída' },
+    inputValidator: v => !v && 'Selecione uma opção.',
+    showCancelButton: true,
+    confirmButtonText: 'Salvar',
+    cancelButtonText: 'Cancelar',
+    confirmButtonColor: '#10b981',
+    cancelButtonColor: '#374151',
+  });
+  if (!c.isConfirmed) return;
+
+  Swal.fire({ title: 'Salvando…', didOpen: () => Swal.showLoading(), allowOutsideClick: false });
+
+  const fd = new FormData();
+  fd.append('csrf_token', CSRF);
+  fd.append('id', id);
+  fd.append('acao', 'gravacao');
+  fd.append('valor', c.value);
+
+  try {
+    const res  = await fetch(BASE + '/index.php?page=acao-reserva', { method: 'POST', body: fd });
+    const json = await res.json();
+    Swal.fire({
+      icon: json.sucesso ? 'success' : 'error',
+      title: json.mensagem ?? 'Erro inesperado.',
+      toast: true, position: 'top-end',
+      timer: 3000, timerProgressBar: true, showConfirmButton: false
+    }).then(() => json.sucesso && location.reload());
+  } catch (e) {
+    Swal.fire({ icon: 'error', title: 'Erro de conexão', text: e.message });
+  }
 }
 
 async function excluirReserva(id) {

@@ -4,8 +4,9 @@
  * Sistema de Reservas MB — CECAPE
  */
 
-define('MAIL_CECAPE', 'suporte.cecape@scseduca.com.br');
-define('MAIL_TI',     'ti.cecape@scseduca.com.br');
+define('MAIL_CECAPE', 'suporte.cecape@scseduca.com.br');   // suporte/LGPD (Reply-To)
+define('MAIL_TI',     'ti.cecape@scseduca.com.br');        // TI — recebe aviso de TODA ação do sistema
+define('MAIL_MB',     'estudiombmidia@gmail.com');         // Empresa MB — recebe TODAS as solicitações de reserva
 define('MAIL_FROM',   'no-reply.cecape@scseduca.com.br');
 define('MAIL_NAME',   'Sistema de Reservas MB — CECAPE');
 
@@ -199,9 +200,10 @@ HTML;
 // ── Badge de estado ───────────────────────────────────────────
 function emailBadge(string $estado): string {
     $mapa = array(
-        'Aceita'   => array('#d1fae5','#059669','#065f46','✅ Reserva Aceita'),
-        'Recusada' => array('#fee2e2','#dc2626','#7f1d1d','❌ Reserva Recusada'),
-        'Pendente' => array('#fef3c7','#d97706','#78350f','⏳ Aguardando Análise'),
+        'Aceita'           => array('#d1fae5','#059669','#065f46','✅ Reserva Aceita'),
+        'Recusada'         => array('#fee2e2','#dc2626','#7f1d1d','❌ Reserva Recusada'),
+        'Pendente'         => array('#fef3c7','#d97706','#78350f','⏳ Aguardando Análise'),
+        'Horario Proposto' => array('#dbeafe','#2563eb','#1e3a8a','🕒 Novo Horário Proposto'),
     );
     $c = isset($mapa[$estado]) ? $mapa[$estado] : $mapa['Pendente'];
     return <<<HTML
@@ -253,47 +255,147 @@ function emailEndereco(): string {
 HTML;
 }
 
-// ══════════════════════════════════════════════════════════════
-//  TEMPLATES
-// ══════════════════════════════════════════════════════════════
+// ── Botão de ação (link) ─────────────────────────────────────
+function emailBotao(string $url, string $texto, string $cor): string {
+    return <<<HTML
+<table cellpadding="0" cellspacing="0" style="margin:0 auto 12px">
+  <tr>
+    <td style="border-radius:10px;background:{$cor}">
+      <a href="{$url}" target="_blank"
+         style="display:inline-block;padding:14px 34px;font-size:15px;font-weight:700;
+                color:#ffffff;text-decoration:none;border-radius:10px;
+                font-family:'Segoe UI',Arial,Helvetica,sans-serif">
+        {$texto}
+      </a>
+    </td>
+  </tr>
+</table>
+HTML;
+}
 
-function emailSolicitacao(array $r): string {
-    $professor = htmlspecialchars($r['professor']          ?? '');
-    $data      = !empty($r['data']) ? date('d/m/Y', strtotime($r['data'])) : '—';
-    $hora      = !empty($r['hora']) ? str_replace(':', 'h', substr($r['hora'], 0, 5)) : '—';
-    $sala      = htmlspecialchars($r['sala']               ?? '—');
-    $ambiente  = htmlspecialchars($r['ambiente']           ?? '—');
-    $curso     = htmlspecialchars($r['curso']              ?? '—');
-    $material  = $r['material']              ?? '';
-    $briefing  = $r['briefing_atividades']   ?? '';
-    $modulos   = $r['briefing_modulos']      ?? '';
-    $publico   = $r['briefing_publico']      ?? '';
-    $obs       = $r['briefing_outros']       ?? '';
+// ── Formatação de data/hora ──────────────────────────────────
+function emailFmtData(?string $d): string {
+    return $d ? date('d/m/Y', strtotime($d)) : '—';
+}
+function emailFmtHora(?string $h): string {
+    return $h ? str_replace(':', 'h', substr($h, 0, 5)) : '—';
+}
 
-    $corpo  = emailParagrafo("Nova solicitação de reserva recebida, <strong>analise os dados abaixo:</strong>", '#334155');
-    $corpo .= emailSecao('Identificação');
+// ── Bloco de dados da reserva (reutilizado nos templates) ────
+function emailDadosReserva(array $r, bool $completo = true): string {
+    $professor = htmlspecialchars($r['professor'] ?? '');
+    $data      = emailFmtData($r['data'] ?? '');
+    $hora      = emailFmtHora($r['hora'] ?? '');
+    $sala      = htmlspecialchars($r['sala']     ?? '—');
+    $ambiente  = htmlspecialchars($r['ambiente'] ?? '—');
+    $curso     = htmlspecialchars($r['curso']    ?? '—');
+    $material  = $r['material']            ?? '';
+    $briefing  = $r['briefing_atividades'] ?? '';
+    $modulos   = $r['briefing_modulos']    ?? '';
+    $publico   = $r['briefing_publico']    ?? '';
+    $obs       = $r['briefing_outros']     ?? '';
+
+    $corpo  = emailSecao('Identificação');
     $corpo .= emailCampo('Formador / Professor', $professor);
     $corpo .= emailCampo('Curso', $curso);
     $corpo .= emailSecao('Agendamento');
     $corpo .= emailCampo('Data da Gravação', $data . ' às ' . $hora);
     $corpo .= emailCampo('Ambiente', $ambiente);
     $corpo .= emailCampo('Sala / Local', $sala);
-    if ($modulos || $publico || $briefing) {
-        $corpo .= emailSecao('Briefing');
-        if ($modulos)  $corpo .= emailCampo('Qtd. de Módulos', $modulos);
-        if ($publico)  $corpo .= emailCampo('Público-Alvo',    $publico);
-        if ($briefing) $corpo .= emailCampo('Atividades',      $briefing);
+    if ($completo) {
+        if ($modulos || $publico || $briefing) {
+            $corpo .= emailSecao('Briefing');
+            if ($modulos)  $corpo .= emailCampo('Qtd. de Módulos', $modulos);
+            if ($publico)  $corpo .= emailCampo('Público-Alvo',    $publico);
+            if ($briefing) $corpo .= emailCampo('Atividades',      $briefing);
+        }
+        if ($material || $obs) {
+            $corpo .= emailSecao('Informações Extras');
+            if ($material) $corpo .= emailCampo('Material Extra', $material);
+            if ($obs)      $corpo .= emailCampo('Observações',    $obs);
+        }
     }
-    if ($material || $obs) {
-        $corpo .= emailSecao('Informações Extras');
-        if ($material) $corpo .= emailCampo('Material Extra',   $material);
-        if ($obs)      $corpo .= emailCampo('Observações',      $obs);
-    }
+    return $corpo;
+}
+
+// ══════════════════════════════════════════════════════════════
+//  TEMPLATES
+// ══════════════════════════════════════════════════════════════
+
+// ── Nova solicitação → Professor (confirmação de envio) ──────
+function emailSolicitacaoProfessor(array $r): string {
+    $professor = htmlspecialchars($r['professor'] ?? '');
+
+    $corpo  = emailParagrafo("Olá, <strong>Prof. {$professor}</strong>!", '#0f2044');
+    $corpo .= emailParagrafo("Recebemos sua solicitação de reserva no Estúdio MB. Ela já foi encaminhada para análise da equipe e você receberá um novo e-mail assim que for <strong>aprovada, recusada ou houver proposta de outro horário</strong>.", '#475569');
+    $corpo .= emailBadge('Pendente');
+    $corpo .= emailDadosReserva($r);
+    $corpo .= emailParagrafo('Em caso de dúvidas, entre em contato com a equipe de TI AutoriaSCS - CECAPE (ti.cecape@scseduca.com.br).', '#94a3b8');
+
+    return emailBase(
+        '📋 Solicitação Recebida!',
+        'Sua reserva foi enviada para análise',
+        '#0d9488', $corpo
+    );
+}
+
+// ── Nova solicitação → Empresa MB ────────────────────────────
+function emailSolicitacaoMB(array $r): string {
+    $professor = htmlspecialchars($r['professor'] ?? '');
+    $sistema   = SITE_URL . '/index.php?page=reservas';
+
+    $corpo  = emailParagrafo("Olá, <strong>Equipe do Estúdio MB</strong>!", '#0f2044');
+    $corpo .= emailParagrafo("O <strong>Prof. {$professor}</strong> fez a solicitação de reserva abaixo. Acesse o sistema para <strong>aceitar, recusar ou propor um novo horário</strong>.", '#475569');
+    $corpo .= emailDadosReserva($r);
+    $corpo .= emailBotao($sistema, '🗂 Abrir o Sistema de Reservas', '#0d9488');
 
     return emailBase(
         '📋 Nova Solicitação de Reserva',
-        'Sistema de Reservas — Estúdio MB',
+        "Prof. {$professor} solicitou uma reserva",
         '#0d9488', $corpo
+    );
+}
+
+// ── Aviso para a TI (qualquer ação do sistema) ───────────────
+function emailAcaoTI(array $r, string $titulo, string $texto): string {
+    $corpo  = emailParagrafo("Olá, <strong>Equipe de TI</strong>!", '#0f2044');
+    $corpo .= emailParagrafo($texto, '#475569');
+    $corpo .= emailDadosReserva($r, false);
+
+    return emailBase(
+        $titulo,
+        'Aviso automático — Sistema de Reservas MB',
+        '#0d7490', $corpo
+    );
+}
+
+// ── Proposta de novo horário → Professor (com botões) ────────
+function emailPropostaHorario(array $r, string $aceitarUrl, string $novoUrl): string {
+    $professor    = htmlspecialchars($r['professor'] ?? '');
+    $data         = emailFmtData($r['data'] ?? '');
+    $horaPedida   = emailFmtHora($r['hora'] ?? '');
+    $horaProposta = emailFmtHora($r['hora_proposta'] ?? '');
+    $sala         = htmlspecialchars($r['sala']  ?? '—');
+    $curso        = htmlspecialchars($r['curso'] ?? '—');
+
+    $corpo  = emailParagrafo("Olá, <strong>Prof. {$professor}</strong>!", '#0f2044');
+    $corpo .= emailParagrafo("O horário solicitado (<strong>{$horaPedida}</strong>) para o dia <strong>{$data}</strong> não está disponível no Estúdio MB. A equipe propõe o horário de <strong style='color:#2563eb'>{$horaProposta}</strong> no mesmo dia.", '#475569');
+    $corpo .= emailBadge('Horario Proposto');
+    $corpo .= emailSecao('Dados da Solicitação');
+    $corpo .= emailCampo('Data',              $data);
+    $corpo .= emailCampo('Horário Solicitado', $horaPedida);
+    $corpo .= emailCampo('Horário Proposto',   $horaProposta);
+    $corpo .= emailCampo('Sala / Local',       $sala);
+    $corpo .= emailCampo('Curso',              $curso);
+    $corpo .= emailParagrafo('Escolha uma das opções abaixo:', '#334155');
+    $corpo .= emailBotao($aceitarUrl, '✅ Aceitar o horário proposto', '#059669');
+    $corpo .= emailBotao($novoUrl,    '📝 Solicitar novo agendamento', '#2563eb');
+    $corpo .= emailParagrafo('Ao aceitar, sua reserva é confirmada automaticamente no novo horário. Ao solicitar novo agendamento, esta solicitação será encerrada e você poderá preencher um novo formulário.', '#94a3b8');
+
+    return emailBase(
+        '🕒 Proposta de Novo Horário',
+        'O Estúdio MB sugeriu outro horário para sua gravação',
+        '#2563eb', $corpo
     );
 }
 
@@ -305,7 +407,7 @@ function emailAceita(array $r): string {
     $curso     = htmlspecialchars($r['curso']     ?? '—');
     $ambiente  = htmlspecialchars($r['ambiente']  ?? '—');
 
-    $corpo  = emailParagrafo("Olá, <strong>{$professor}</strong>!", '#0f2044');
+    $corpo  = emailParagrafo("Olá, <strong>Prof. {$professor}</strong>!", '#0f2044');
     $corpo .= emailParagrafo("Ótima notícia! Sua solicitação de reserva foi <strong style='color:#059669'>aprovada</strong> pela equipe do Estúdio MB. Confirme os detalhes abaixo e compareça no dia agendado.", '#475569');
     $corpo .= emailBadge('Aceita');
     $corpo .= emailSecao('Dados Confirmados');
@@ -331,7 +433,7 @@ function emailRecusada(array $r): string {
     $curso     = htmlspecialchars($r['curso']     ?? '—');
     $motivo    = htmlspecialchars($r['motivo']    ?? 'Não informado');
 
-    $corpo  = emailParagrafo("Olá, <strong>{$professor}</strong>!", '#0f2044');
+    $corpo  = emailParagrafo("Olá, <strong>Prof. {$professor}</strong>!", '#0f2044');
     $corpo .= emailParagrafo("Infelizmente sua solicitação de reserva <strong style='color:#dc2626'>não pôde ser aprovada</strong> desta vez. Confira o motivo abaixo e entre em contato para reagendar.", '#475569');
     $corpo .= emailBadge('Recusada');
     $corpo .= emailSecao('Dados da Solicitação');
