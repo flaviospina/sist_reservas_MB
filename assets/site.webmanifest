@@ -1,0 +1,13 @@
+{
+  "name": "Sistema de Reservas — Estúdio MB",
+  "short_name": "Reservas MB",
+  "description": "Sistema de Reservas de Estúdio da MB — CECAPE Dra. Zilda Arns",
+  "start_url": "/sist_reserv/reservas-estudio/index.php?page=reserva",
+  "display": "standalone",
+  "background_color": "#0b1220",
+  "theme_color": "#3b82f6",
+  "icons": [
+    { "src": "images/favicon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "images/favicon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

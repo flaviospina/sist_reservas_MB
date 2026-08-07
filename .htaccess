@@ -1,0 +1,17 @@
+Options -Indexes
+ServerSignature Off
+
+RewriteEngine On
+RewriteBase /sist_reserv/reservas-estudio/
+
+# Bloquear acesso direto a arquivos sensíveis
+RewriteRule ^config/        - [F,L]
+RewriteRule ^helpers\.php$  - [F,L]
+RewriteRule ^error_log$     - [F,L]
+RewriteRule ^\.env$         - [F,L]
+RewriteRule ^diagnostico\.php$ - [F,L]
+
+# Redirecionar para index.php
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.*)$ index.php [QSA,L]

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<browserconfig>
+  <msapplication>
+    <tile>
+      <square70x70logo   src="/sist_reserv/reservas-estudio/assets/images/favicon-16.png"/>
+      <square150x150logo src="/sist_reserv/reservas-estudio/assets/images/favicon-144.png"/>
+      <wide310x150logo   src="/sist_reserv/reservas-estudio/assets/images/og-image.png"/>
+      <square310x310logo src="/sist_reserv/reservas-estudio/assets/images/favicon-512.png"/>
+      <TileColor>#0b1628</TileColor>
+    </tile>
+  </msapplication>
+</browserconfig>

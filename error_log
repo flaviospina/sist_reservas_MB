@@ -1,0 +1,85 @@
+[16-Jun-2026 10:10:38 America/Fortaleza] [SMTP] Erro: SMTP esperava 235, recebeu 535: 535 Incorrect authentication data
+[16-Jun-2026 10:10:38 America/Fortaleza] [SMTP] Log: >> EHLO sh-pro30.hostgator.com.br | << 250-sh-pro30.hostgator.com.br Hello sh-pro30.hostgator.com.br [162.241.60.230]
+250-SIZE 52428800
+250-LIMITS MAILMAX=50 RCPTMAX=50000
+250-8BITMIME
+250-PIPELINING
+250-PIPECONNECT
+250-AUTH PLAIN LOGIN
+250-STARTTLS
+250 HELP | >> STARTTLS | << 220 TLS go ahead | >> EHLO sh-pro30.hostgator.com.br | << 250-sh-pro30.hostgator.com.br Hello sh-pro30.hostgator.com.br [162.241.60.230]
+250-SIZE 52428800
+250-LIMITS MAILMAX=50 RCPTMAX=50000
+250-8BITMIME
+250-PIPELINING
+250-PIPECONNECT
+250-AUTH PLAIN LOGIN
+250 HELP | >> AUTH LOGIN | << 334 VXNlcm5hbWU6 | >> bm8tcmVwbHkuY2VjYXBlQHNjc2VkdWNhLmNvbS5icg== | << 334 UGFzc3dvcmQ6
+[16-Jun-2026 10:10:47 America/Fortaleza] [SMTP] Erro: SMTP esperava 235, recebeu 535: 535 Incorrect authentication data
+[16-Jun-2026 10:10:47 America/Fortaleza] [SMTP] Log: >> EHLO sh-pro30.hostgator.com.br | << 250-sh-pro30.hostgator.com.br Hello sh-pro30.hostgator.com.br [162.241.60.230]
+250-SIZE 52428800
+250-LIMITS MAILMAX=50 RCPTMAX=50000
+250-8BITMIME
+250-PIPELINING
+250-PIPECONNECT
+250-AUTH PLAIN LOGIN
+250-STARTTLS
+250 HELP | >> STARTTLS | << 220 TLS go ahead | >> EHLO sh-pro30.hostgator.com.br | << 250-sh-pro30.hostgator.com.br Hello sh-pro30.hostgator.com.br [162.241.60.230]
+250-SIZE 52428800
+250-LIMITS MAILMAX=50 RCPTMAX=50000
+250-8BITMIME
+250-PIPELINING
+250-PIPECONNECT
+250-AUTH PLAIN LOGIN
+250 HELP | >> AUTH LOGIN | << 334 VXNlcm5hbWU6 | >> bm8tcmVwbHkuY2VjYXBlQHNjc2VkdWNhLmNvbS5icg== | << 334 UGFzc3dvcmQ6
+[16-Jun-2026 10:11:08 America/Fortaleza] [SMTP] Erro: SMTP esperava 235, recebeu 535: 535 Incorrect authentication data
+[16-Jun-2026 10:11:08 America/Fortaleza] [SMTP] Log: >> EHLO sh-pro30.hostgator.com.br | << 250-sh-pro30.hostgator.com.br Hello sh-pro30.hostgator.com.br [162.241.60.230]
+250-SIZE 52428800
+250-LIMITS MAILMAX=50 RCPTMAX=50000
+250-8BITMIME
+250-PIPELINING
+250-PIPECONNECT
+250-AUTH PLAIN LOGIN
+250-STARTTLS
+250 HELP | >> STARTTLS | << 220 TLS go ahead | >> EHLO sh-pro30.hostgator.com.br | << 250-sh-pro30.hostgator.com.br Hello sh-pro30.hostgator.com.br [162.241.60.230]
+250-SIZE 52428800
+250-LIMITS MAILMAX=50 RCPTMAX=50000
+250-8BITMIME
+250-PIPELINING
+250-PIPECONNECT
+250-AUTH PLAIN LOGIN
+250 HELP | >> AUTH LOGIN | << 334 VXNlcm5hbWU6 | >> bm8tcmVwbHkuY2VjYXBlQHNjc2VkdWNhLmNvbS5icg== | << 334 UGFzc3dvcmQ6
+[16-Jun-2026 10:15:47 America/Fortaleza] [SMTP] Erro: SMTP esperava 235, recebeu 535: 535 Incorrect authentication data
+[16-Jun-2026 10:15:47 America/Fortaleza] [SMTP] Log: >> EHLO sh-pro30.hostgator.com.br | << 250-sh-pro30.hostgator.com.br Hello sh-pro30.hostgator.com.br [162.241.60.230]
+250-SIZE 52428800
+250-LIMITS MAILMAX=50 RCPTMAX=50000
+250-8BITMIME
+250-PIPELINING
+250-PIPECONNECT
+250-AUTH PLAIN LOGIN
+250-STARTTLS
+250 HELP | >> STARTTLS | << 220 TLS go ahead | >> EHLO sh-pro30.hostgator.com.br | << 250-sh-pro30.hostgator.com.br Hello sh-pro30.hostgator.com.br [162.241.60.230]
+250-SIZE 52428800
+250-LIMITS MAILMAX=50 RCPTMAX=50000
+250-8BITMIME
+250-PIPELINING
+250-PIPECONNECT
+250-AUTH PLAIN LOGIN
+250 HELP | >> AUTH LOGIN | << 334 VXNlcm5hbWU6 | >> bm8tcmVwbHkuY2VjYXBlQHNjc2VkdWNhLmNvbS5icg== | << 334 UGFzc3dvcmQ6
+[16-Jun-2026 10:17:06 America/Fortaleza] [SMTP] Erro: SMTP esperava 235, recebeu 535: 535 Incorrect authentication data
+[16-Jun-2026 10:17:06 America/Fortaleza] [SMTP] Log: >> EHLO sh-pro30.hostgator.com.br | << 250-sh-pro30.hostgator.com.br Hello sh-pro30.hostgator.com.br [162.241.60.230]
+250-SIZE 52428800
+250-LIMITS MAILMAX=50 RCPTMAX=50000
+250-8BITMIME
+250-PIPELINING
+250-PIPECONNECT
+250-AUTH PLAIN LOGIN
+250-STARTTLS
+250 HELP | >> STARTTLS | << 220 TLS go ahead | >> EHLO sh-pro30.hostgator.com.br | << 250-sh-pro30.hostgator.com.br Hello sh-pro30.hostgator.com.br [162.241.60.230]
+250-SIZE 52428800
+250-LIMITS MAILMAX=50 RCPTMAX=50000
+250-8BITMIME
+250-PIPELINING
+250-PIPECONNECT
+250-AUTH PLAIN LOGIN
+250 HELP | >> AUTH LOGIN | << 334 VXNlcm5hbWU6 | >> bm8tcmVwbHkuY2VjYXBlQHNjc2VkdWNhLmNvbS5icg== | << 334 UGFzc3dvcmQ6
