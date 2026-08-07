@@ -1,1 +1,4 @@
 *.zip
+
+# Credenciais locais do banco — nunca versionar
+config/database.local.php
