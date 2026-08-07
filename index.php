@@ -6,11 +6,7 @@ $page = sanitizeGet('page', 'login');
 
 // Redirecionar usuário autenticado sem page
 if (empty($_GET['page']) && !empty($_SESSION['user'])) {
-    $nivel = userNivel();
-    if ($nivel === NIVEL_ADMIN)    redirect('dashboard');
-    if ($nivel === NIVEL_FORMADOR) redirect('reserva');
-    if ($nivel === NIVEL_ESTUDIO)  redirect('dashboard');
-    redirect('login');
+    redirect(homePage(userNivel()));
 }
 
 // Guard geral (exceto login, check-login e alterar-senha)

@@ -3,8 +3,7 @@ require_once __DIR__ . '/../helpers.php';
 initSession();
 $firstLogin = !empty($_SESSION['first_login_id']);
 if (!$firstLogin) requireLogin();
-$error   = sanitizeGet('error');
-$success = sanitizeGet('success');
+$error = sanitizeGet('error');
 include __DIR__ . '/header.php';
 ?>
 <div class="page-container">
@@ -41,12 +40,6 @@ include __DIR__ . '/header.php';
 <?php if ($error): ?>
 <script>
 Swal.fire({ icon:'error', title:<?= json_encode($error) ?>, confirmButtonColor:'#ef4444' });
-</script>
-<?php endif; ?>
-<?php if ($success): ?>
-<script>
-Swal.fire({ icon:'success', title:'Senha alterada!', timer:2500, showConfirmButton:false })
-  .then(()=> window.location.href='<?= BASE_URL ?>/index.php?page=dashboard');
 </script>
 <?php endif; ?>
 <?php include __DIR__ . '/footer.php'; ?>

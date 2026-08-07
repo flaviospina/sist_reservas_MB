@@ -11,6 +11,7 @@ $username = sanitizePost('username');
 $email    = sanitizePost('email');
 $nivelId  = (int)($_POST['nivel_id'] ?? 0);
 $senha    = $_POST['senha'] ?? '';
+$forcarTroca = ($_POST['forcar_troca'] ?? '') === '1';
 $pdo      = getConnection();
 
 if ($acao === 'salvar') {
@@ -19,11 +20,15 @@ if ($acao === 'salvar') {
         $sql = "UPDATE usuarios SET nome=?, username=?, email=?, nivel_acesso_id=? WHERE id=?";
         $params = [$nome, $username, $email, $nivelId, $id];
         if ($senha) {
-            $sql = "UPDATE usuarios SET nome=?, username=?, email=?, nivel_acesso_id=?, password=? WHERE id=?";
-            $params = [$nome, $username, $email, $nivelId, password_hash($senha, PASSWORD_BCRYPT), $id];
+            // Reset de senha: pri_acesso=0 força a troca no próximo login
+            $sql = "UPDATE usuarios SET nome=?, username=?, email=?, nivel_acesso_id=?, password=?, pri_acesso=? WHERE id=?";
+            $params = [$nome, $username, $email, $nivelId, password_hash($senha, PASSWORD_BCRYPT), $forcarTroca ? 0 : 1, $id];
         }
         $pdo->prepare($sql)->execute($params);
-        jsonResponse(['sucesso'=>true,'mensagem'=>'Usuário atualizado!']);
+        $msg = ($senha && $forcarTroca)
+            ? 'Usuário atualizado! Ele deverá trocar a senha no próximo acesso.'
+            : 'Usuário atualizado!';
+        jsonResponse(['sucesso'=>true,'mensagem'=>$msg]);
     } else {
         if (!$senha) jsonResponse(['erro'=>'Informe uma senha.'],422);
         $hash = password_hash($senha, PASSWORD_BCRYPT);

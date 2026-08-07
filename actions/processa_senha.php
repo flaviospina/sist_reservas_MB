@@ -62,4 +62,5 @@ if ($firstLogin) {
     ];
 }
 
-redirect('alterar-senha', '&success=1');
+flashSet('Senha alterada com sucesso!');
+redirect(homePage());

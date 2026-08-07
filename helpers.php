@@ -49,9 +49,18 @@ function requireNivel(int ...$niveis): void {
     requireLogin();
     $nivel = (int)($_SESSION['user']['nivel_acesso_id'] ?? 0);
     if (!in_array($nivel, $niveis, true)) {
-        header('Location: ' . BASE_URL . '/index.php?page=dashboard');
+        header('Location: ' . BASE_URL . '/index.php?page=' . homePage($nivel));
         exit;
     }
+}
+
+/* ── Página inicial por nível de acesso ────────────────── */
+function homePage(?int $nivel = null): string {
+    $nivel = $nivel ?? userNivel();
+    if ($nivel === NIVEL_ADMIN)    return 'dashboard';
+    if ($nivel === NIVEL_FORMADOR) return 'reserva';
+    if ($nivel === NIVEL_ESTUDIO)  return 'dashboard';
+    return 'login';
 }
 
 function userNivel(): int {

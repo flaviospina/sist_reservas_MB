@@ -114,8 +114,14 @@ include __DIR__ . '/header.php';
       </div>
       <div class="form-group">
         <label class="form-label">Senha <small>(deixe em branco para manter)</small></label>
-        <input type="password" id="u-senha" class="form-control" placeholder="Nova senha">
+        <input type="password" id="u-senha" class="form-control" placeholder="Nova senha" oninput="atualizarForcarTroca()">
       </div>
+    </div>
+    <div class="form-group" id="grupo-forcar-troca" style="display:none;">
+      <label class="form-label" style="display:flex;align-items:center;gap:8px;font-weight:normal;cursor:pointer;">
+        <input type="checkbox" id="u-forcar-troca" checked>
+        Exigir troca de senha no próximo acesso (o usuário será redirecionado para a página de alteração de senha)
+      </label>
     </div>
     <div class="modal-footer">
       <button class="btn-ghost" onclick="fecharModal()">Cancelar</button>
@@ -165,8 +171,15 @@ function abrirModalUsuario(u=null) {
   document.getElementById('u-email').value = u?.email ?? '';
   document.getElementById('u-nivel').value = u?.nivel_acesso_id ?? '';
   document.getElementById('u-senha').value = '';
+  document.getElementById('u-forcar-troca').checked = true;
   document.getElementById('modal-titulo').textContent = u ? 'Editar Usuário' : 'Novo Usuário';
   document.getElementById('modal-usuario').style.display = 'flex';
+  atualizarForcarTroca();
+}
+function atualizarForcarTroca() {
+  const editando = !!document.getElementById('u-id').value;
+  const temSenha = document.getElementById('u-senha').value.trim() !== '';
+  document.getElementById('grupo-forcar-troca').style.display = (editando && temSenha) ? 'block' : 'none';
 }
 function editarUsuario(u) { abrirModalUsuario(u); }
 function fecharModal() { document.getElementById('modal-usuario').style.display='none'; }
@@ -180,6 +193,7 @@ async function salvarUsuario() {
     email:    document.getElementById('u-email').value,
     nivel_id: document.getElementById('u-nivel').value,
     senha:    document.getElementById('u-senha').value,
+    forcar_troca: document.getElementById('u-forcar-troca').checked ? '1' : '0',
   });
   fecharModal();
   toast(r, true);

@@ -56,7 +56,7 @@ $_SESSION['user'] = [
 ];
 
 $nivel = (int)$user['nivel_acesso_id'];
-if ($nivel === NIVEL_ADMIN)    redirect('dashboard');
-if ($nivel === NIVEL_FORMADOR) redirect('reserva');
-if ($nivel === NIVEL_ESTUDIO)  redirect('dashboard');
-redirect('login', '&error=' . urlencode('Nível de acesso inválido.'));
+if (!in_array($nivel, [NIVEL_ADMIN, NIVEL_FORMADOR, NIVEL_ESTUDIO], true)) {
+    redirect('login', '&error=' . urlencode('Nível de acesso inválido.'));
+}
+redirect(homePage($nivel));
