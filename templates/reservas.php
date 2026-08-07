@@ -318,8 +318,47 @@ function toggleDetail(id) {
   if (btn) btn.textContent = open ? '+' : '−';
 }
 
+// ── Envio central das ações (sempre trata resposta não-JSON) ──
+async function postAcao(campos, loadingTitle = 'Aguarde…') {
+  Swal.fire({ title: loadingTitle, didOpen: () => Swal.showLoading(), allowOutsideClick: false });
+
+  const fd = new FormData();
+  fd.append('csrf_token', CSRF);
+  Object.entries(campos).forEach(([k, v]) => fd.append(k, v));
+
+  let res;
+  try {
+    res = await fetch(BASE + '/index.php?page=acao-reserva', { method: 'POST', body: fd });
+  } catch (e) {
+    Swal.fire({ icon: 'error', title: 'Erro de conexão', text: 'Verifique sua internet e tente novamente. (' + e.message + ')' });
+    return;
+  }
+
+  let json = null;
+  try { json = await res.json(); } catch (_) { /* resposta não era JSON */ }
+
+  if (!json) {
+    if (res.redirected) {
+      // Sessão expirou → servidor redirecionou para o login
+      await Swal.fire({ icon: 'warning', title: 'Sessão expirada',
+        text: 'Faça login novamente para continuar.', confirmButtonColor: '#3b82f6' });
+      location.href = BASE + '/index.php?page=login';
+    } else {
+      Swal.fire({ icon: 'error', title: 'Erro no servidor (HTTP ' + res.status + ')',
+        text: 'O servidor não retornou uma resposta válida. Tente novamente; se persistir, contate a TI.' });
+    }
+    return;
+  }
+
+  Swal.fire({
+    icon: json.sucesso ? 'success' : 'error',
+    title: json.mensagem ?? json.erro ?? 'Erro inesperado.',
+    toast: true, position: 'top-end',
+    timer: 3000, timerProgressBar: true, showConfirmButton: false
+  }).then(() => json.sucesso && location.reload());
+}
+
 async function atualizarReserva(id, acao, motivo = '') {
-  const icons = { aceitar:'✅', recusar:'❌' };
   const titles = { aceitar:'Aceitar reserva?', recusar:'Recusar reserva?' };
   const colors = { aceitar:'#10b981', recusar:'#ef4444' };
 
@@ -337,26 +376,7 @@ async function atualizarReserva(id, acao, motivo = '') {
   if (!c.isConfirmed) return;
   if (acao === 'recusar') motivo = c.value || '';
 
-  Swal.fire({ title: 'Aguarde…', didOpen: () => Swal.showLoading(), allowOutsideClick: false });
-
-  const fd = new FormData();
-  fd.append('csrf_token', CSRF);
-  fd.append('id', id);
-  fd.append('acao', acao);
-  fd.append('motivo', motivo);
-
-  try {
-    const res  = await fetch(BASE + '/index.php?page=acao-reserva', { method: 'POST', body: fd });
-    const json = await res.json();
-    Swal.fire({
-      icon: json.sucesso ? 'success' : 'error',
-      title: json.mensagem ?? 'Erro inesperado.',
-      toast: true, position: 'top-end',
-      timer: 3000, timerProgressBar: true, showConfirmButton: false
-    }).then(() => json.sucesso && location.reload());
-  } catch (e) {
-    Swal.fire({ icon: 'error', title: 'Erro de conexão', text: e.message });
-  }
+  postAcao({ id, acao, motivo });
 }
 
 async function pedirMotivo(id) {
@@ -384,26 +404,7 @@ async function proporHorario(id, horaAtual) {
   });
   if (!c.isConfirmed) return;
 
-  Swal.fire({ title: 'Enviando…', didOpen: () => Swal.showLoading(), allowOutsideClick: false });
-
-  const fd = new FormData();
-  fd.append('csrf_token', CSRF);
-  fd.append('id', id);
-  fd.append('acao', 'propor');
-  fd.append('hora_proposta', c.value);
-
-  try {
-    const res  = await fetch(BASE + '/index.php?page=acao-reserva', { method: 'POST', body: fd });
-    const json = await res.json();
-    Swal.fire({
-      icon: json.sucesso ? 'success' : 'error',
-      title: json.mensagem ?? 'Erro inesperado.',
-      toast: true, position: 'top-end',
-      timer: 3000, timerProgressBar: true, showConfirmButton: false
-    }).then(() => json.sucesso && location.reload());
-  } catch (e) {
-    Swal.fire({ icon: 'error', title: 'Erro de conexão', text: e.message });
-  }
+  postAcao({ id, acao: 'propor', hora_proposta: c.value }, 'Enviando…');
 }
 
 // ── Marcar gravação concluída / não concluída (empresa MB) ────
@@ -422,26 +423,7 @@ async function marcarGravacao(id) {
   });
   if (!c.isConfirmed) return;
 
-  Swal.fire({ title: 'Salvando…', didOpen: () => Swal.showLoading(), allowOutsideClick: false });
-
-  const fd = new FormData();
-  fd.append('csrf_token', CSRF);
-  fd.append('id', id);
-  fd.append('acao', 'gravacao');
-  fd.append('valor', c.value);
-
-  try {
-    const res  = await fetch(BASE + '/index.php?page=acao-reserva', { method: 'POST', body: fd });
-    const json = await res.json();
-    Swal.fire({
-      icon: json.sucesso ? 'success' : 'error',
-      title: json.mensagem ?? 'Erro inesperado.',
-      toast: true, position: 'top-end',
-      timer: 3000, timerProgressBar: true, showConfirmButton: false
-    }).then(() => json.sucesso && location.reload());
-  } catch (e) {
-    Swal.fire({ icon: 'error', title: 'Erro de conexão', text: e.message });
-  }
+  postAcao({ id, acao: 'gravacao', valor: c.value }, 'Salvando…');
 }
 
 async function excluirReserva(id) {
@@ -457,24 +439,7 @@ async function excluirReserva(id) {
   });
   if (!c.isConfirmed) return;
 
-  Swal.fire({ title: 'Excluindo…', didOpen: () => Swal.showLoading(), allowOutsideClick: false });
-  const fd = new FormData();
-  fd.append('csrf_token', CSRF);
-  fd.append('id', id);
-  fd.append('acao', 'excluir');
-
-  try {
-    const res  = await fetch(BASE + '/index.php?page=acao-reserva', { method: 'POST', body: fd });
-    const json = await res.json();
-    Swal.fire({
-      icon: json.sucesso ? 'success' : 'error',
-      title: json.mensagem ?? 'Erro.',
-      toast: true, position: 'top-end',
-      timer: 3000, timerProgressBar: true, showConfirmButton: false
-    }).then(() => json.sucesso && location.reload());
-  } catch(e) {
-    Swal.fire({ icon: 'error', title: 'Erro de conexão' });
-  }
+  postAcao({ id, acao: 'excluir' }, 'Excluindo…');
 }
 </script>
 

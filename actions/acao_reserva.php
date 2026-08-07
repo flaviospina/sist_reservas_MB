@@ -51,9 +51,9 @@ if ($acao === 'excluir') {
                     "A reserva #{$id} do <strong>Prof. " . htmlspecialchars($info['professor']) . "</strong> foi excluída do sistema pelo administrador."));
         }
         jsonResponse(['sucesso' => true, 'mensagem' => 'Reserva excluída!']);
-    } catch (PDOException $e) {
+    } catch (Throwable $e) {
         error_log('Erro ao excluir: ' . $e->getMessage());
-        jsonResponse(['erro' => 'Erro ao excluir.'], 500);
+        jsonResponse(['erro' => 'Erro ao excluir: ' . $e->getMessage()], 500);
     }
 }
 
@@ -202,7 +202,8 @@ try {
 
     jsonResponse(['sucesso' => true, 'mensagem' => 'Reserva atualizada com sucesso!']);
 
-} catch (PDOException $e) {
+} catch (Throwable $e) {
+    // Captura qualquer erro (inclusive fatais) e devolve JSON legível ao front
     error_log('Erro acao_reserva: ' . $e->getMessage());
     jsonResponse(['erro' => 'Erro ao atualizar: ' . $e->getMessage()], 500);
 }

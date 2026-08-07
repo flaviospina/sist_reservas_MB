@@ -107,7 +107,7 @@ try {
 
     unset($_SESSION['old_reserva']);
     flashSet('✅ Reserva solicitada com sucesso! Aguarde a confirmação.', 'success');
-} catch (PDOException $e) {
+} catch (Throwable $e) {
     error_log('Erro ao salvar reserva: ' . $e->getMessage());
     $_SESSION['old_reserva'] = $_POST;
     flashSet('Erro ao salvar reserva: ' . $e->getMessage(), 'error');

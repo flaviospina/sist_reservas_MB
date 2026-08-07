@@ -81,10 +81,12 @@ if ($resp === 'aceitar') {
             '[Reserva MB] ✅ Reserva confirmada no novo horário — ' . $dataBr,
             emailAceita($info));
     }
+    $avisoAceite = emailAcaoTI($info, '✅ Horário Proposto Aceito',
+        "O <strong>Prof. {$professor}</strong> aceitou o horário proposto de <strong>{$horaProposta}</strong> para o dia {$dataBr}. A reserva #{$id} foi confirmada automaticamente.");
     enviarEmail([MAIL_TI],
-        '[Reserva MB] Professor aceitou o horário proposto — reserva #' . $id,
-        emailAcaoTI($info, '✅ Horário Proposto Aceito',
-            "O <strong>Prof. {$professor}</strong> aceitou o horário proposto de <strong>{$horaProposta}</strong> para o dia {$dataBr}. A reserva #{$id} foi confirmada automaticamente."));
+        '[Reserva MB] Professor aceitou o horário proposto — reserva #' . $id, $avisoAceite);
+    enviarEmail([MAIL_MB],
+        '[Reserva MB] Prof. ' . $info['professor'] . ' aceitou o horário proposto — ' . $dataBr, $avisoAceite);
 
     paginaResposta(
         'Horário aceito!',
@@ -97,10 +99,12 @@ if ($resp === 'aceitar') {
 $pdo->prepare("UPDATE reservas SET estado='Recusada', motivo='Horário indisponível — professor optou por solicitar novo agendamento.', token_proposta=NULL WHERE id=?")
     ->execute([$id]);
 
+$avisoNovo = emailAcaoTI($info, '📝 Novo Agendamento Solicitado',
+    "O <strong>Prof. {$professor}</strong> não aceitou o horário proposto de <strong>{$horaProposta}</strong> para a reserva #{$id} e irá preencher um novo formulário de reserva.");
 enviarEmail([MAIL_TI],
-    '[Reserva MB] Professor optou por novo agendamento — reserva #' . $id,
-    emailAcaoTI($info, '📝 Novo Agendamento Solicitado',
-        "O <strong>Prof. {$professor}</strong> não aceitou o horário proposto de <strong>{$horaProposta}</strong> para a reserva #{$id} e irá preencher um novo formulário de reserva."));
+    '[Reserva MB] Professor optou por novo agendamento — reserva #' . $id, $avisoNovo);
+enviarEmail([MAIL_MB],
+    '[Reserva MB] Prof. ' . $info['professor'] . ' optou por novo agendamento — ' . $dataBr, $avisoNovo);
 
 paginaResposta(
     'Vamos agendar um novo horário',
