@@ -412,18 +412,17 @@ async function marcarGravacao(id) {
   const c = await Swal.fire({
     icon: 'question',
     title: 'A gravação foi concluída?',
-    input: 'radio',
-    inputOptions: { '1': '✔ Concluída', '0': '✖ Não concluída' },
-    inputValidator: v => !v && 'Selecione uma opção.',
+    showDenyButton: true,
     showCancelButton: true,
-    confirmButtonText: 'Salvar',
+    confirmButtonText: '✔ Concluída',
+    denyButtonText: '✖ Não concluída',
     cancelButtonText: 'Cancelar',
     confirmButtonColor: '#10b981',
+    denyButtonColor: '#ef4444',
     cancelButtonColor: '#374151',
   });
-  if (!c.isConfirmed) return;
-
-  postAcao({ id, acao: 'gravacao', valor: c.value }, 'Salvando…');
+  if (c.isConfirmed)   postAcao({ id, acao: 'gravacao', valor: '1' }, 'Salvando…');
+  else if (c.isDenied) postAcao({ id, acao: 'gravacao', valor: '0' }, 'Salvando…');
 }
 
 async function excluirReserva(id) {
