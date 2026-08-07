@@ -184,9 +184,13 @@ Colunas: **ID**, **Professor** solicitante, **Data**, **Hora**, **Sala/Local**, 
 - **⏳ (ampulheta)** — Pendente, aguardando a sua análise;
 - **✅ Aceita** — aprovada;
 - **❌ Recusada** — não aprovada;
-- **🕒 Horário Proposto** 🆕 — você propôs outro horário e aguarda a resposta do professor. Nesse estado, a coluna **Hora** mostra o horário pedido e, abaixo, o proposto (ex.: `10:48 → 12:00`).
+- **🕒 Horário Proposto** 🆕 — você propôs outro horário e aguarda a resposta do professor. Nesse estado, a coluna **Hora** mostra o horário pedido e, abaixo, o proposto (ex.: `10:48 → 12:00`):
 
-A coluna **Gravação** 🆕 mostra a situação da gravação: **—** (não informado), **🎥 Concluída** (verde) ou **🎥 Não concluída** (vermelho).
+![Linha com Horário Proposto](img-mb/mb-34-reservas-linha-horario-proposto.png)
+
+A coluna **Gravação** 🆕 mostra a situação da gravação: **—** (não informado), **🎥 Concluída** (verde) ou **🎥 Não concluída** (vermelho):
+
+![Coluna Gravação com os estados](img-mb/mb-35-reservas-coluna-gravacao.png)
 
 ### 5.3 Analisar os detalhes antes de decidir
 
@@ -213,7 +217,9 @@ Quando o horário pedido não está disponível — por exemplo, o professor ped
 
 **Passo 1.** Clique no botão **🕒** na linha da reserva. Uma janela mostra o horário solicitado pelo professor e pede o **novo horário proposto**.
 
-**Passo 2.** Informe o horário disponível e clique em **Enviar proposta**.
+**Passo 2.** Informe o horário disponível e clique em **Enviar proposta**:
+
+![Janela Propor outro horário](img-mb/mb-32-reservas-modal-propor-horario.png)
 
 O que acontece em seguida:
 
@@ -229,7 +235,9 @@ Após a data da gravação, registre o resultado:
 
 **Passo 1.** Clique no botão **🎥** na linha da reserva.
 
-**Passo 2.** Na janela *"A gravação foi concluída?"*, clique em **✔ Concluída** (verde) ou **✖ Não concluída** (vermelho).
+**Passo 2.** Na janela *"A gravação foi concluída?"*, clique em **✔ Concluída** (verde) ou **✖ Não concluída** (vermelho):
+
+![Janela A gravação foi concluída?](img-mb/mb-33-reservas-modal-gravacao.png)
 
 O resultado aparece na coluna **Gravação** — assim toda a equipe sabe o que já foi gravado e o que precisa ser reagendado.
 

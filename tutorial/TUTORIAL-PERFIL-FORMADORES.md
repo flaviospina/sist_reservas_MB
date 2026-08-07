@@ -67,6 +67,8 @@ Abra o endereço do sistema para ver a tela de acesso:
 
 > 🔑 **Primeiro acesso:** se o seu usuário estiver marcado como "1º Acesso" (usuário novo ou senha resetada pelo administrador), o sistema abrirá a página **"Defina sua senha"** antes de entrar. Digite a nova senha, confirme e clique em **Salvar Senha** — você entrará **direto na página inicial** do seu perfil, já com a nova senha valendo. Em caso de dúvida sobre suas credenciais, procure a equipe do CECAPE.
 
+![Página Defina sua senha (primeiro acesso)](img-formadores/fl-35-primeiro-acesso-defina-senha.png)
+
 ---
 
 ## 2. Conhecendo a interface — menu de navegação
@@ -150,6 +152,8 @@ O formulário se adapta à sua escolha:
 Sua solicitação entra com o estado **⏳ Pendente** e será analisada pela equipe do Estúdio MB, que poderá **aceitá-la**, **recusá-la** ou **propor outro horário**. Acompanhe o andamento na página **Reservas** (botão *"Ver minhas reservas"* ou item do menu).
 
 > 📬 🆕 Você recebe um **e-mail de confirmação** assim que envia a solicitação — e um novo e-mail a cada mudança: aprovação (com o endereço do estúdio), recusa (com o motivo) ou proposta de outro horário.
+
+![E-mail de confirmação da solicitação](img-formadores/fl-37-email-confirmacao-solicitacao.png)
 
 > 💾 🆕 Se algum campo obrigatório ficar faltando, o formulário volta com **tudo o que você digitou preservado** — basta completar o que faltou e enviar de novo.
 
@@ -246,8 +250,15 @@ Se o horário que você pediu não estiver disponível, a equipe do estúdio pod
 
 **2.** Você recebe um e-mail — *"🕒 Proposta de Novo Horário"* — mostrando o horário solicitado, o horário proposto e **dois botões**:
 
-- **✅ Aceitar o horário proposto** — sua reserva é **confirmada na hora**, automaticamente, no novo horário. Você recebe em seguida o e-mail de aprovação com os dados confirmados e o endereço do estúdio. *Não é preciso nem entrar no sistema;*
-- **📝 Solicitar novo agendamento** — a solicitação atual é encerrada e você é levado a um **novo formulário já preenchido** com os dados da anterior: basta escolher a nova data/horário e enviar.
+![E-mail de proposta de novo horário com os dois botões](img-formadores/fl-36-email-proposta-horario.png)
+
+- **✅ Aceitar o horário proposto** — sua reserva é **confirmada na hora**, automaticamente, no novo horário. Você recebe em seguida o e-mail de aprovação com os dados confirmados e o endereço do estúdio. *Não é preciso nem entrar no sistema:*
+
+![Página de confirmação — Horário aceito](img-formadores/fl-38-resposta-horario-aceito.png)
+
+- **📝 Solicitar novo agendamento** — a solicitação atual é encerrada e você é levado a um **novo formulário já preenchido** com os dados da anterior: basta escolher a nova data/horário e enviar:
+
+![Página Vamos agendar um novo horário](img-formadores/fl-39-resposta-novo-agendamento.png)
 
 > ⚠️ Os botões do e-mail são **de uso único e pessoais** — depois de responder, o link deixa de valer. Se mudar de ideia, fale com a equipe do estúdio ou faça uma nova solicitação.
 

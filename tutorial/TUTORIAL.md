@@ -308,12 +308,19 @@ Quando o horário pedido pelo professor não está disponível — por exemplo, 
 
 **Passo 1.** Clique no botão **🕒** na linha da reserva. Uma janela mostra o horário solicitado e pede o **novo horário proposto**.
 
-**Passo 2.** Informe o horário e clique em **Enviar proposta**.
+**Passo 2.** Informe o horário e clique em **Enviar proposta**:
+
+![Janela Propor outro horário](img/50-reservas-modal-propor-horario.png)
 
 O que acontece em seguida:
 
-1. A reserva muda para o estado **🕒 Horário Proposto** e a coluna Hora passa a mostrar `horário pedido → horário proposto`;
+1. A reserva muda para o estado **🕒 Horário Proposto** e a coluna Hora passa a mostrar `horário pedido → horário proposto`:
+
+![Linha com Horário Proposto](img/52-reservas-linha-horario-proposto.png)
+
 2. O professor recebe um **e-mail com dois botões**:
+
+![E-mail de proposta de novo horário](img/53-email-proposta-horario.png)
    - **✅ Aceitar o horário proposto** — a reserva é **confirmada automaticamente** no novo horário (o professor nem precisa entrar no sistema);
    - **📝 Solicitar novo agendamento** — a solicitação atual é encerrada e o professor é levado a um novo formulário já preenchido com os dados anteriores;
 3. A equipe do estúdio e a TI são avisadas por e-mail da resposta do professor, e o novo estado aparece na tabela.
@@ -324,7 +331,9 @@ Após a data da gravação, registre o resultado:
 
 **Passo 1.** Clique no botão **🎥** na linha da reserva.
 
-**Passo 2.** Na janela *"A gravação foi concluída?"*, clique em **✔ Concluída** (verde) ou **✖ Não concluída** (vermelho).
+**Passo 2.** Na janela *"A gravação foi concluída?"*, clique em **✔ Concluída** (verde) ou **✖ Não concluída** (vermelho):
+
+![Janela A gravação foi concluída?](img/51-reservas-modal-gravacao.png)
 
 O resultado aparece na coluna **Gravação** da tabela e a TI é notificada por e-mail.
 
