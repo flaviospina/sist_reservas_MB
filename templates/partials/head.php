@@ -11,7 +11,7 @@
  *   $pageType      — og:type (default: "website")
  */
 $_base     = defined('BASE_URL') ? BASE_URL : '';
-$_absBase  = 'https://cecapescs.com.br/sist_reserv/reservas-estudio';
+$_absBase  = defined('SITE_URL') ? SITE_URL : 'https://cecapescs.com.br/sist_reserv/reservas-estudio';
 
 // ── Valores com fallback ───────────────────────────────────────
 $_appName  = defined('APP_NAME') ? APP_NAME : 'Reservas Estúdio MB';

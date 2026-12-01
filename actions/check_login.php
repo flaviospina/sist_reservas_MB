@@ -55,8 +55,7 @@ $_SESSION['user'] = [
     'nivel_acesso_id'=> (int)$user['nivel_acesso_id'],
 ];
 
-$nivel = (int)$user['nivel_acesso_id'];
-if (!in_array($nivel, [NIVEL_ADMIN, NIVEL_FORMADOR, NIVEL_ESTUDIO], true)) {
-    redirect('login', '&error=' . urlencode('Nível de acesso inválido.'));
-}
-redirect(homePage($nivel));
+// homePage() resolve o destino por nível; para níveis personalizados
+// (fora de Admin/Formador/Estúdio) envia para "reservas" — nunca de
+// volta ao login, o que causava loop infinito de redirecionamento.
+redirect(homePage((int)$user['nivel_acesso_id']));

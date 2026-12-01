@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/../helpers.php';
 initSession();
-if (!empty($_SESSION['user'])) redirect('dashboard');
+if (!empty($_SESSION['user'])) redirect(homePage());
 $pageTitle = 'Acesso Restrito';
 $pageDesc  = 'Login no Sistema de Reservas de Estúdio MB — CECAPE Dra. Zilda Arns';
 $error = sanitizeGet('error');

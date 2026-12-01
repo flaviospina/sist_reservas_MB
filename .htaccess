@@ -2,7 +2,13 @@ Options -Indexes
 ServerSignature Off
 
 RewriteEngine On
-RewriteBase /sist_reserv/reservas-estudio/
+# IMPORTANTE: sem "RewriteBase" fixo — as regras abaixo funcionam em
+# qualquer caminho ou (sub)domínio em que o sistema for hospedado.
+# Este arquivo NÃO emite nenhum redirecionamento (301/302); apenas
+# reescritas internas. Redirecionamentos criados pelo cPanel (menu
+# "Redirecionamentos") são gravados em arquivos .htaccess e são a
+# causa clássica de ERR_TOO_MANY_REDIRECTS — não adicione regras de
+# redirecionamento aqui sem condição de host.
 
 # Bloquear acesso direto a arquivos sensíveis
 RewriteRule ^config/        - [F,L]
@@ -11,7 +17,18 @@ RewriteRule ^error_log$     - [F,L]
 RewriteRule ^\.env$         - [F,L]
 RewriteRule ^diagnostico\.php$ - [F,L]
 
-# Redirecionar para index.php
+# Front controller: tudo que não for arquivo/pasta real vai ao index.php
+# (reescrita interna, não redireciona o navegador)
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule ^(.*)$ index.php [QSA,L]
+RewriteRule . index.php [QSA,L]
+
+# ── Forçar HTTPS (OPCIONAL) ─────────────────────────────────────
+# Mantenha comentado se o HostGator/cPanel já força HTTPS.
+# Se precisar ativar, use exatamente este bloco: ele é à prova de
+# loop atrás de proxy/CDN, pois só redireciona quando NENHUM sinal
+# de HTTPS está presente.
+# RewriteCond %{HTTPS} !=on
+# RewriteCond %{HTTP:X-Forwarded-Proto} !https
+# RewriteCond %{HTTP:X-Forwarded-SSL} !on
+# RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]

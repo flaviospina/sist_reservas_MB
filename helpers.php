@@ -2,13 +2,21 @@
 require_once __DIR__ . '/config/config.php';
 require_once __DIR__ . '/config/database.php';
 
+/* ── Detecção de HTTPS (inclusive atrás de proxy/CDN) ──── */
+function isHttps(): bool {
+    if (!empty($_SERVER['HTTPS']) && strtolower($_SERVER['HTTPS']) !== 'off') return true;
+    if (strtolower($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https')     return true;
+    if (($_SERVER['SERVER_PORT'] ?? '') == 443)                               return true;
+    return false;
+}
+
 /* ── Sessão segura ─────────────────────────────────────── */
 function initSession(): void {
     if (session_status() === PHP_SESSION_NONE) {
         session_set_cookie_params([
             'lifetime' => 0,
             'path'     => '/',
-            'secure'   => isset($_SERVER['HTTPS']),
+            'secure'   => isHttps(),
             'httponly' => true,
             'samesite' => 'Strict',
         ]);
@@ -60,7 +68,11 @@ function homePage(?int $nivel = null): string {
     if ($nivel === NIVEL_ADMIN)    return 'dashboard';
     if ($nivel === NIVEL_FORMADOR) return 'reserva';
     if ($nivel === NIVEL_ESTUDIO)  return 'dashboard';
-    return 'login';
+    // Nível desconhecido (ex.: nível criado na tela Admin): usuário LOGADO
+    // vai para uma página que qualquer nível pode abrir. Nunca devolver um
+    // usuário logado para o login — isso causava loop infinito de
+    // redirecionamento (ERR_TOO_MANY_REDIRECTS) no navegador.
+    return !empty($_SESSION['user']) ? 'reservas' : 'login';
 }
 
 function userNivel(): int {
