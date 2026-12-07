@@ -67,20 +67,30 @@ if ($escola_id && in_array($ambiente, ['Área Interna','Área Externa'])) {
 
 try {
     $cols = array_column($pdo->query("SHOW COLUMNS FROM reservas")->fetchAll(), 'Field');
-    $campos = []; $vals = [];
-    $campos[] = 'usuario_id'; $vals[] = $usuario_id;
-    $campos[] = 'sala';       $vals[] = $sala_gravar;
-    $campos[] = 'data';       $vals[] = $data;
-    $campos[] = 'hora';       $vals[] = $hora;
-    if ($curso) { $campos[] = 'curso'; $vals[] = $curso; }
-    if (in_array('ambiente', $cols))          { $campos[] = 'ambiente';            $vals[] = $ambiente; }
-    if (in_array('escola_id', $cols) && $escola_id) { $campos[] = 'escola_id';    $vals[] = $escola_id; }
-    if (in_array('data_operacao', $cols) && $data_op)  { $campos[] = 'data_operacao'; $vals[] = $data_op; }
-    if (in_array('material', $cols) && $material)      { $campos[] = 'material';       $vals[] = $material; }
-    if (in_array('briefing_modulos', $cols) && $modulos)    { $campos[] = 'briefing_modulos';    $vals[] = $modulos; }
-    if (in_array('briefing_atividades', $cols) && $atividades){ $campos[] = 'briefing_atividades'; $vals[] = $atividades; }
-    if (in_array('briefing_publico', $cols) && $publico)    { $campos[] = 'briefing_publico';    $vals[] = $publico; }
-    if (in_array('briefing_outros', $cols) && $outros)      { $campos[] = 'briefing_outros';     $vals[] = $outros; }
+    $campos = ['usuario_id', 'sala', 'data', 'hora'];
+    $vals   = [$usuario_id, $sala_gravar, $data, $hora];
+
+    // Campos opcionais: quando a coluna existe, SEMPRE enviamos um valor
+    // ('' para textos, NULL para data/número vazios). Isso evita o erro
+    // 1364 "Field 'x' doesn't have a default value" em servidores
+    // MySQL/MariaDB com modo estrito (sql_mode STRICT_TRANS_TABLES),
+    // caso alguma coluna esteja definida como NOT NULL sem default.
+    $opcionais = [
+        'curso'               => $curso,
+        'ambiente'            => $ambiente,
+        'escola_id'           => $escola_id > 0 ? $escola_id : null,
+        'data_operacao'       => $data_op !== '' ? $data_op : null,
+        'material'            => $material,
+        'briefing_modulos'    => $modulos,
+        'briefing_atividades' => $atividades,
+        'briefing_publico'    => $publico,
+        'briefing_outros'     => $outros,
+        'estado'              => 'Pendente',
+        'motivo'              => '',
+    ];
+    foreach ($opcionais as $col => $valor) {
+        if (in_array($col, $cols, true)) { $campos[] = $col; $vals[] = $valor; }
+    }
 
     $placeholders = implode(',', array_fill(0, count($campos), '?'));
     $pdo->prepare("INSERT INTO reservas (" . implode(',', $campos) . ") VALUES ($placeholders)")->execute($vals);
