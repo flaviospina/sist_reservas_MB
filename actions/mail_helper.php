@@ -322,12 +322,33 @@ function emailDadosReserva(array $r, bool $completo = true): string {
 //  TEMPLATES
 // ══════════════════════════════════════════════════════════════
 
+// ── Observação: solicitação aberta pelo administrador ────────
+function emailNotaAdmin(string $professor = ''): string {
+    $quem = $professor !== '' ? "em nome do <strong>Prof. {$professor}</strong>" : 'em seu nome';
+    return <<<HTML
+<table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:20px">
+  <tr>
+    <td style="padding:13px 16px 13px 20px;background:#fffbeb;
+               border-radius:10px;border:1px solid #fde68a;border-left:4px solid #d97706">
+      <p style="margin:0;font-size:13px;color:#78350f;line-height:1.7">
+        ⚠️ <strong>Observação:</strong> esta solicitação foi aberta pelo
+        <strong>administrador do sistema</strong> {$quem}, pois a conta do
+        formador encontra-se temporariamente com problemas de acesso.
+        Estamos trabalhando para resolver o mais breve possível.
+      </p>
+    </td>
+  </tr>
+</table>
+HTML;
+}
+
 // ── Nova solicitação → Professor (confirmação de envio) ──────
 function emailSolicitacaoProfessor(array $r): string {
     $professor = htmlspecialchars($r['professor'] ?? '');
 
     $corpo  = emailParagrafo("Olá, <strong>Prof. {$professor}</strong>!", '#0f2044');
     $corpo .= emailParagrafo("Recebemos sua solicitação de reserva no Estúdio MB. Ela já foi encaminhada para análise da equipe e você receberá um novo e-mail assim que for <strong>aprovada, recusada ou houver proposta de outro horário</strong>.", '#475569');
+    if (!empty($r['nota_admin'])) $corpo .= emailNotaAdmin();
     $corpo .= emailBadge('Pendente');
     $corpo .= emailDadosReserva($r);
     $corpo .= emailParagrafo('Em caso de dúvidas, entre em contato com a equipe de TI AutoriaSCS - CECAPE (ti.cecape@scseduca.com.br).', '#94a3b8');
@@ -346,6 +367,7 @@ function emailSolicitacaoMB(array $r): string {
 
     $corpo  = emailParagrafo("Olá, <strong>Equipe do Estúdio MB</strong>!", '#0f2044');
     $corpo .= emailParagrafo("O <strong>Prof. {$professor}</strong> fez a solicitação de reserva abaixo. Acesse o sistema para <strong>aceitar, recusar ou propor um novo horário</strong>.", '#475569');
+    if (!empty($r['nota_admin'])) $corpo .= emailNotaAdmin($professor);
     $corpo .= emailDadosReserva($r);
     $corpo .= emailBotao($sistema, '🗂 Abrir o Sistema de Reservas', '#0d9488');
 

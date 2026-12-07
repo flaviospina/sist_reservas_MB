@@ -41,6 +41,21 @@ if (in_array($ambiente, ['Área Interna','Área Externa']) && !$escola_id) { err
 $sala_gravar = $sala;
 $pdo = getConnection();
 
+// ── Admin pode abrir a solicitação EM NOME de um formador ────
+// A reserva é gravada no usuário do formador: listagem, análise da MB
+// e e-mails seguem o fluxo normal, como se ele mesmo tivesse aberto.
+$abertaPorAdmin = false;
+if (userNivel() === NIVEL_ADMIN) {
+    $formadorId = (int)($_POST['formador_id'] ?? 0);
+    if ($formadorId > 0 && $formadorId !== $usuario_id) {
+        $st = $pdo->prepare('SELECT id FROM usuarios WHERE id = ? AND nivel_acesso_id = ?');
+        $st->execute([$formadorId, NIVEL_FORMADOR]);
+        if (!$st->fetch()) { erroFormulario('Formador selecionado inválido.'); }
+        $usuario_id     = $formadorId;
+        $abertaPorAdmin = true;
+    }
+}
+
 if ($escola_id && in_array($ambiente, ['Área Interna','Área Externa'])) {
     try {
         $st = $pdo->prepare("SELECT nome FROM escolas WHERE id=? AND ativo=1");
@@ -86,6 +101,12 @@ try {
         $curso     = $info['curso'] ?? 'sem curso';
         $emailProf = $info['email_prof'] ?? '';
 
+        // Observação nos e-mails quando o admin abriu em nome do formador
+        if ($abertaPorAdmin) { $info['nota_admin'] = 1; }
+        $quemCriou = $abertaPorAdmin
+            ? "O <strong>administrador</strong> abriu a solicitação de reserva #{$novaId} <strong>em nome do Prof. " . htmlspecialchars($professor) . "</strong> (conta do formador temporariamente com problemas de acesso)."
+            : "O <strong>Prof. " . htmlspecialchars($professor) . "</strong> criou a solicitação de reserva #{$novaId} no sistema.";
+
         // Professor — confirmação personalizada da solicitação
         if ($emailProf) {
             enviarEmail([$emailProf],
@@ -102,7 +123,7 @@ try {
         enviarEmail([MAIL_TI],
             '[Reserva MB] Nova solicitação criada — ' . $curso . ' — ' . $dataBr,
             emailAcaoTI($info, '📋 Nova Solicitação Criada',
-                "O <strong>Prof. " . htmlspecialchars($professor) . "</strong> criou a solicitação de reserva #{$novaId} no sistema. E-mails enviados ao professor e à empresa MB."));
+                $quemCriou . ' E-mails enviados ao professor e à empresa MB.'));
     }
 
     unset($_SESSION['old_reserva']);

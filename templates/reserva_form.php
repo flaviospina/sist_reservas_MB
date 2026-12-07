@@ -31,6 +31,16 @@ try {
     )->fetchAll();
 } catch (PDOException $e) { /* tabela ainda não criada */ }
 
+// ── Admin pode abrir a solicitação em nome de um formador ────
+$formadores = [];
+if (userNivel() === NIVEL_ADMIN) {
+    try {
+        $st = $pdo->prepare("SELECT id, nome FROM usuarios WHERE nivel_acesso_id = ? ORDER BY nome");
+        $st->execute([NIVEL_FORMADOR]);
+        $formadores = $st->fetchAll();
+    } catch (PDOException $e) { /* segue sem a lista */ }
+}
+
 // Agrupar escolas por tipo (rede_ensino) se precisar filtrar depois
 // Por ora listamos todas em ordem alfabética
 
@@ -100,11 +110,27 @@ include __DIR__ . '/header.php';
           Informações Básicas
         </div>
 
-        <!-- Formador (readonly) -->
+        <!-- Formador: admin escolhe em nome de quem abre; demais, readonly -->
+        <?php if (userNivel() === NIVEL_ADMIN && !empty($formadores)): ?>
+        <div class="form-group">
+          <label class="form-label">Formador <span class="req">*</span></label>
+          <?php $oldFormador = (int)($old['formador_id'] ?? 0); ?>
+          <select name="formador_id" class="form-control form-select" required>
+            <option value="<?= (int)$_SESSION['user']['id'] ?>">👤 Eu mesmo — <?= userName() ?> (Administrador)</option>
+            <?php foreach ($formadores as $f): ?>
+            <option value="<?= (int)$f['id'] ?>" <?= $oldFormador === (int)$f['id'] ? 'selected' : '' ?>>
+              <?= htmlspecialchars($f['nome']) ?>
+            </option>
+            <?php endforeach; ?>
+          </select>
+          <p class="field-hint">Ao escolher um formador, a solicitação é aberta <strong>em nome dele</strong>: a reserva aparece para ele e os e-mails seguem normalmente, com a observação de que foi aberta pelo administrador (conta do formador temporariamente com problemas).</p>
+        </div>
+        <?php else: ?>
         <div class="form-group">
           <label class="form-label">Formador</label>
           <input type="text" class="form-control" value="<?= userName() ?>" readonly>
         </div>
+        <?php endif; ?>
 
         <!-- ── AMBIENTE ── sempre visível ─────────────────── -->
         <div class="form-group">
