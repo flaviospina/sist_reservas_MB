@@ -66,7 +66,21 @@ if ($escola_id && in_array($ambiente, ['Área Interna','Área Externa'])) {
 }
 
 try {
-    $cols = array_column($pdo->query("SHOW COLUMNS FROM reservas")->fetchAll(), 'Field');
+    $colInfo = $pdo->query("SHOW COLUMNS FROM reservas")->fetchAll();
+    $cols    = array_column($colInfo, 'Field');
+
+    // Limite real (em caracteres) de cada coluna VARCHAR, para ajustar o
+    // texto antes de gravar. Evita o erro 1406 "Data too long for column"
+    // em servidores com sql_mode estrito, caso alguma coluna de texto
+    // esteja menor do que o desenho original (ex.: tabela recriada na
+    // migração de servidor).
+    $maxLen = [];
+    foreach ($colInfo as $c) {
+        if (preg_match('/^varchar\((\d+)\)/i', (string)$c['Type'], $m)) {
+            $maxLen[$c['Field']] = (int)$m[1];
+        }
+    }
+
     $campos = ['usuario_id', 'sala', 'data', 'hora'];
     $vals   = [$usuario_id, $sala_gravar, $data, $hora];
 
@@ -89,7 +103,16 @@ try {
         'motivo'              => '',
     ];
     foreach ($opcionais as $col => $valor) {
-        if (in_array($col, $cols, true)) { $campos[] = $col; $vals[] = $valor; }
+        if (!in_array($col, $cols, true)) continue;
+        if (is_string($valor) && isset($maxLen[$col]) && mb_strlen($valor) > $maxLen[$col]) {
+            $valor = mb_substr($valor, 0, $maxLen[$col]);
+        }
+        $campos[] = $col;
+        $vals[]   = $valor;
+    }
+    // Ajusta também a sala (campo base) ao limite da coluna
+    if (isset($maxLen['sala']) && mb_strlen($vals[1]) > $maxLen['sala']) {
+        $vals[1] = mb_substr($vals[1], 0, $maxLen['sala']);
     }
 
     $placeholders = implode(',', array_fill(0, count($campos), '?'));
