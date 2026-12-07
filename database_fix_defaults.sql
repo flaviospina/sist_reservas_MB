@@ -26,9 +26,7 @@ ALTER TABLE `reservas`
     MODIFY COLUMN `hora_proposta`       TIME         NULL DEFAULT NULL,
     MODIFY COLUMN `token_proposta`      VARCHAR(64)  NULL DEFAULT NULL;
 
--- Conferência: todas as colunas opcionais devem aparecer com
--- IS_NULLABLE = YES (exceto `estado`, que tem DEFAULT 'Pendente')
-SELECT COLUMN_NAME, IS_NULLABLE, COLUMN_DEFAULT, COLUMN_TYPE
-FROM INFORMATION_SCHEMA.COLUMNS
-WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'reservas'
-ORDER BY ORDINAL_POSITION;
+-- Conferência (usa apenas permissões normais da tabela — não requer
+-- acesso ao information_schema): as colunas opcionais devem aparecer
+-- com Null = YES, e `estado` com Default = Pendente.
+SHOW FULL COLUMNS FROM `reservas`;
